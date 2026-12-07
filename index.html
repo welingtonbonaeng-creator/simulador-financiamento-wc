@@ -1,1111 +1,827 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="referrer" content="strict-origin-when-cross-origin"/>
-<title>SimulaPro — Simulador de Financiamento Imobiliário para Corretores</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<style>
-:root{
-  --azul:#0B3D91;--azul2:#1565C0;--azul3:#1976D2;--azulclaro:#E3F0FF;
-  --laranja:#F57C00;--laranja2:#FF9800;--laranja3:#FFF3E0;
-  --cinza1:#F8FAFC;--cinza2:#E8ECF4;--cinza3:#94A3B8;
-  --texto:#0F172A;--texto2:#334155;--texto3:#64748B;
-  --branco:#FFFFFF;
-  --sombra:0 4px 24px rgba(11,61,145,.10);
-  --sombra2:0 20px 60px rgba(11,61,145,.15);
-  --radius:16px;--radius2:10px;
-}
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{font-family:'Sora',sans-serif;color:var(--texto);background:#fff;overflow-x:hidden;}
-
-/* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 1.5rem;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(11,61,145,.08);transition:box-shadow .3s;}
-nav.scrolled{box-shadow:0 4px 24px rgba(11,61,145,.1);}
-.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:76px;}
-.nav-logo img{height:64px;width:auto;display:block;}
-.nav-links{display:flex;align-items:center;gap:2rem;}
-.nav-links a{font-size:14px;font-weight:500;color:var(--texto2);text-decoration:none;transition:color .2s;}
-.nav-links a:hover{color:var(--azul);}
-.btn-nav-login{font-size:13px;font-weight:600;color:var(--azul);background:var(--azulclaro);border:none;padding:8px 18px;border-radius:8px;cursor:pointer;text-decoration:none;transition:all .2s;}
-.btn-nav-login:hover{background:var(--azul);color:#fff;}
-.btn-nav-cta{font-size:13px;font-weight:700;color:#fff;background:var(--laranja);border:none;padding:9px 20px;border-radius:8px;cursor:pointer;text-decoration:none;transition:all .2s;box-shadow:0 4px 16px rgba(245,124,0,.3);}
-.btn-nav-cta:hover{background:var(--laranja2);transform:translateY(-1px);}
-
-/* HERO */
-.hero{min-height:100vh;background:linear-gradient(145deg,#05235A 0%,#0B3D91 45%,#1565C0 100%);display:flex;align-items:center;padding:100px 1.5rem 60px;position:relative;overflow:hidden;}
-.hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
-.hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1;}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,124,0,.2);border:1px solid rgba(245,124,0,.4);color:#FFB74D;font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;margin-bottom:1.5rem;letter-spacing:.05em;}
-.hero-badge span{width:8px;height:8px;background:#F57C00;border-radius:50%;animation:pulse 1.5s infinite;}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.4);}}
-.hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;color:#fff;line-height:1.15;margin-bottom:1.25rem;}
-.hero h1 span{color:#FFB74D;}
-.hero-sub{font-size:16px;color:rgba(255,255,255,.75);line-height:1.7;margin-bottom:2rem;max-width:480px;}
-.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;}
-.btn-hero-primary{display:inline-flex;align-items:center;gap:8px;background:var(--laranja);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;padding:14px 28px;border-radius:10px;text-decoration:none;border:none;cursor:pointer;transition:all .25s;box-shadow:0 8px 32px rgba(245,124,0,.4);}
-.btn-hero-primary:hover{background:#E65100;transform:translateY(-2px);box-shadow:0 12px 40px rgba(245,124,0,.5);}
-.btn-hero-secondary{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);color:#fff;font-family:'Sora',sans-serif;font-size:15px;font-weight:600;padding:14px 28px;border-radius:10px;text-decoration:none;border:1px solid rgba(255,255,255,.25);cursor:pointer;transition:all .25s;}
-.btn-hero-secondary:hover{background:rgba(255,255,255,.18);}
-.hero-trust{margin-top:2rem;display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;}
-.hero-trust-item{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.6);font-size:12px;}
-.hero-trust-item svg{opacity:.7;}
-
-/* MOCKUP */
-.hero-mockup{position:relative;display:flex;align-items:center;justify-content:center;}
-.mockup-wrap{transform:perspective(1200px) rotateY(-6deg) rotateX(2deg);transition:transform .4s;filter:drop-shadow(0 32px 64px rgba(0,0,0,.4));}
-.mockup-wrap:hover{transform:perspective(1200px) rotateY(-2deg) rotateX(1deg);}
-.mockup-card{background:#fff;border-radius:12px;overflow:hidden;width:380px;font-family:'Sora',sans-serif;}
-.mockup-header{background:linear-gradient(135deg,#0B3D91,#1565C0);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
-.mockup-header-title{color:#fff;font-size:11px;font-weight:700;}
-.mockup-header-sub{color:rgba(255,255,255,.6);font-size:9px;margin-top:2px;}
-.mockup-badge{background:rgba(255,255,255,.15);color:rgba(255,255,255,.9);font-size:8px;font-weight:600;padding:3px 8px;border-radius:10px;font-family:'DM Mono',monospace;}
-.mockup-info-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid #E8ECF4;}
-.mockup-info-cell{padding:8px 12px;border-right:1px solid #E8ECF4;}
-.mockup-info-cell:last-child{border-right:none;}
-.mockup-info-label{font-size:7px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
-.mockup-info-value{font-size:10px;font-weight:700;color:#0F172A;}
-.mockup-parcela{background:linear-gradient(135deg,#0B3D91,#1565C0);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
-.mockup-parcela-label{font-size:8px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;}
-.mockup-parcela-value{font-size:20px;font-weight:800;color:#fff;font-family:'DM Mono',monospace;line-height:1;}
-.mockup-parcela-sub{font-size:8px;color:rgba(255,255,255,.5);margin-top:2px;}
-.mockup-parcela-badge{background:rgba(255,255,255,.15);color:#fff;font-size:8px;font-weight:600;padding:4px 8px;border-radius:6px;}
-.mockup-body{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
-.mockup-box{border-radius:8px;padding:10px 12px;}
-.mockup-box.cinza{background:#F8FAFC;border:1px solid #E8ECF4;}
-.mockup-box.verde{background:#EAF4EE;border:1px solid #B5D9C3;}
-.mockup-box.azul-claro{background:#E3F0FF;border:1px solid #B3D1F5;}
-.mockup-box-label{font-size:7px;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}
-.mockup-box-label.verde{color:#14522F;}
-.mockup-box-label.azul{color:#0B3D91;}
-.mockup-box-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
-.mockup-box-row:last-child{margin-bottom:0;}
-.mockup-box-item{font-size:9px;color:#64748B;}
-.mockup-box-val{font-size:9px;font-weight:700;color:#0F172A;font-family:'DM Mono',monospace;}
-.mockup-box-val.verde{color:#14522F;}
-.mockup-total{padding:10px 16px;background:#F8FAFC;border-top:1px solid #E8ECF4;display:flex;align-items:center;justify-content:space-between;}
-.mockup-total-label{font-size:8px;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.05em;}
-.mockup-total-value{font-size:13px;font-weight:800;color:#14522F;font-family:'DM Mono',monospace;}
-.mockup-glow{position:absolute;inset:-40px;background:radial-gradient(ellipse at 60% 50%,rgba(245,124,0,.12),transparent 65%);pointer-events:none;z-index:-1;}
-
-/* STATS */
-.stats{background:#fff;padding:4rem 1.5rem;border-bottom:1px solid var(--cinza2);}
-.stats-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;}
-.stat-item{text-align:center;}
-.stat-num{font-size:2.5rem;font-weight:800;color:var(--azul);font-family:'DM Mono',monospace;line-height:1;}
-.stat-num span{color:var(--laranja);}
-.stat-label{font-size:13px;color:var(--texto3);margin-top:6px;line-height:1.4;}
-
-/* SEÇÃO GENÉRICA */
-section{padding:5rem 1.5rem;}
-.section-inner{max-width:1100px;margin:0 auto;}
-.section-tag{display:inline-block;background:var(--laranja3);color:var(--laranja);font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;}
-.section-title{font-size:clamp(1.75rem,3vw,2.5rem);font-weight:800;color:var(--texto);line-height:1.2;margin-bottom:1rem;}
-.section-title span{color:var(--azul);}
-.section-sub{font-size:16px;color:var(--texto3);line-height:1.7;max-width:560px;}
-.text-center{text-align:center;}
-.text-center .section-sub{margin:0 auto;}
-
-/* PROBLEMA */
-.problema{background:var(--cinza1);}
-.problema-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
-.problema-card{background:#fff;border-radius:var(--radius);padding:2rem;border:1px solid var(--cinza2);position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s;}
-.problema-card:hover{transform:translateY(-4px);box-shadow:var(--sombra2);}
-.problema-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#EF4444,#F97316);}
-.problema-icon{font-size:2rem;margin-bottom:1rem;}
-.problema-card h3{font-size:17px;font-weight:700;color:var(--texto);margin-bottom:.75rem;}
-.problema-card p{font-size:14px;color:var(--texto3);line-height:1.65;}
-
-/* FEATURES */
-.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
-.feature-card{background:#fff;border-radius:var(--radius);padding:2rem;border:1px solid var(--cinza2);transition:transform .25s,box-shadow .25s;}
-.feature-card:hover{transform:translateY(-4px);box-shadow:var(--sombra2);}
-.feature-icon{width:48px;height:48px;background:var(--azulclaro);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:1.25rem;}
-.feature-card h3{font-size:16px;font-weight:700;color:var(--texto);margin-bottom:.6rem;}
-.feature-card p{font-size:13px;color:var(--texto3);line-height:1.6;}
-
-/* AMORTIZAÇÃO */
-.amort-section{background:linear-gradient(145deg,#05235A,#0B3D91);padding:5rem 1.5rem;overflow:hidden;}
-.amort-inner{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1100px;margin:0 auto;}
-.amort-tag{display:inline-block;background:rgba(255,183,77,.2);color:#FFB74D;font-size:11px;font-weight:700;padding:5px 14px;border-radius:20px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:1rem;}
-.amort-title{font-size:clamp(1.5rem,3vw,2.25rem);font-weight:800;color:#fff;line-height:1.2;margin-bottom:1rem;}
-.amort-title span{color:#FFB74D;}
-.amort-sub{font-size:15px;color:rgba(255,255,255,.7);line-height:1.7;margin-bottom:2rem;}
-.amort-list{list-style:none;display:flex;flex-direction:column;gap:1rem;}
-.amort-list li{display:flex;gap:1rem;align-items:flex-start;}
-.amort-list .al-icon{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;margin-top:2px;}
-.amort-list .al-text strong{display:block;color:#fff;font-size:14px;font-weight:700;margin-bottom:2px;}
-.amort-list .al-text span{font-size:13px;color:rgba(255,255,255,.6);line-height:1.5;}
-/* mockup amortização */
-.amort-mock{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:1.5rem;backdrop-filter:blur(12px);}
-.amort-mock-hd{font-size:12px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:1rem;}
-.amort-evento{background:rgba(255,255,255,.08);border-radius:10px;padding:1rem;margin-bottom:.75rem;border-left:3px solid #FFB74D;}
-.amort-evento-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;}
-.amort-evento-nome{font-size:13px;font-weight:700;color:#fff;}
-.amort-evento-val{font-size:14px;font-weight:800;color:#FFB74D;font-family:'DM Mono',monospace;}
-.amort-cols{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
-.amort-col{background:rgba(255,255,255,.06);border-radius:8px;padding:.6rem .75rem;}
-.amort-col-label{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
-.amort-col-val{font-size:13px;font-weight:700;font-family:'DM Mono',monospace;}
-.amort-col-val.verde{color:#4ADE80;}
-.amort-col-val.verm{color:#F87171;}
-.amort-col-val.branco{color:#fff;}
-.amort-resumo{margin-top:1rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);border-radius:10px;padding:.875rem 1rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;text-align:center;}
-.amort-resumo-item .label{font-size:10px;color:rgba(255,255,255,.5);margin-bottom:3px;}
-.amort-resumo-item .val{font-size:13px;font-weight:800;color:#4ADE80;font-family:'DM Mono',monospace;}
-.amort-opts{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.75rem;}
-.amort-opt{border-radius:8px;padding:.6rem .75rem;border:1px solid rgba(255,255,255,.15);cursor:pointer;}
-.amort-opt.a{background:rgba(11,61,145,.5);}
-.amort-opt.b{background:rgba(91,33,182,.3);}
-.amort-opt .opt-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.5);margin-bottom:3px;}
-.amort-opt .opt-val{font-size:12px;color:#fff;font-family:'DM Mono',monospace;}
-@media(max-width:900px){.amort-inner{grid-template-columns:1fr;gap:2.5rem;}}
-
-/* COMO FUNCIONA */
-.como{background:linear-gradient(135deg,#0B3D91,#1565C0);padding:5rem 1.5rem;}
-.como .section-title{color:#fff;}
-.como .section-sub{color:rgba(255,255,255,.7);}
-.como .section-tag{background:rgba(245,124,0,.2);color:#FFB74D;}
-.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem;position:relative;}
-.passos::before{content:'';position:absolute;top:28px;left:calc(16.66% + 1rem);right:calc(16.66% + 1rem);height:2px;background:rgba(255,255,255,.2);}
-.passo{text-align:center;position:relative;}
-.passo-num{width:56px;height:56px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#fff;margin:0 auto 1.25rem;position:relative;z-index:1;backdrop-filter:blur(8px);}
-.passo h3{font-size:16px;font-weight:700;color:#fff;margin-bottom:.6rem;}
-.passo p{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6;}
-
-/* PREÇO */
-.preco-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:3rem;max-width:760px;margin-left:auto;margin-right:auto;}
-.preco-card{border-radius:var(--radius);padding:2.5rem;border:2px solid var(--cinza2);position:relative;transition:transform .25s,box-shadow .25s;background:#fff;}
-.preco-card:hover{transform:translateY(-4px);}
-.preco-card.destaque{border-color:var(--laranja);box-shadow:0 16px 48px rgba(245,124,0,.2);}
-.preco-card.blurred{filter:blur(8px);pointer-events:none;user-select:none;}
-.preco-card.blurred::after{content:'';position:absolute;inset:0;border-radius:var(--radius);background:rgba(255,255,255,.15);}
-/* Modal solicitação */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:1rem;}
-.modal-overlay.open{display:flex;}
-.modal-box{background:#fff;border-radius:16px;padding:2.5rem 2rem;max-width:440px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.25);}
-.modal-box h3{font-size:1.25rem;font-weight:800;color:var(--texto);margin:0 0 .5rem;}
-.modal-box p{font-size:14px;color:var(--texto2);margin:0 0 1.5rem;line-height:1.6;}
-.modal-field{margin-bottom:1rem;}
-.modal-field label{display:block;font-size:13px;font-weight:600;color:var(--texto2);margin-bottom:.4rem;}
-.modal-field input{width:100%;border:1.5px solid #E2E8F0;border-radius:10px;padding:.75rem 1rem;font-size:15px;color:var(--texto);outline:none;box-sizing:border-box;transition:border-color .2s;}
-.modal-field input:focus{border-color:var(--azul);}
-.modal-btns{display:flex;gap:.75rem;margin-top:1.5rem;}
-.modal-btns button{flex:1;padding:.875rem;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;border:none;}
-.btn-modal-cancel{background:#F1F5F9;color:var(--texto2);}
-.btn-modal-submit{background:var(--azul);color:#fff;}
-.btn-modal-submit:hover{opacity:.85;}
-.modal-success{display:none;text-align:center;padding:1rem 0;}
-.modal-success .success-icon{font-size:3rem;margin-bottom:.75rem;}
-.modal-success h4{font-size:1.1rem;font-weight:800;color:var(--texto);margin:0 0 .5rem;}
-.modal-success p{font-size:14px;color:var(--texto2);margin:0;}
-.preco-badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--laranja);color:#fff;font-size:11px;font-weight:700;padding:5px 16px;border-radius:20px;white-space:nowrap;letter-spacing:.05em;}
-.preco-nome{font-size:13px;font-weight:700;color:var(--texto3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem;}
-.preco-valor{font-size:3rem;font-weight:800;color:var(--texto);line-height:1;margin-bottom:.25rem;}
-.preco-valor small{font-size:1rem;font-weight:500;color:var(--texto3);}
-.preco-periodo{font-size:13px;color:var(--texto3);margin-bottom:1.5rem;}
-.preco-features{list-style:none;display:flex;flex-direction:column;gap:.75rem;margin-bottom:2rem;}
-.preco-features li{display:flex;align-items:flex-start;gap:.6rem;font-size:14px;color:var(--texto2);}
-.preco-features li::before{content:'✓';color:var(--azul);font-weight:700;flex-shrink:0;margin-top:1px;}
-.preco-features li.laranja::before{color:var(--laranja);}
-.btn-preco{width:100%;padding:14px;border:none;border-radius:10px;font-family:'Sora',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:all .25s;text-decoration:none;display:block;text-align:center;}
-.btn-preco.azul{background:var(--azulclaro);color:var(--azul);}
-.btn-preco.azul:hover{background:var(--azul);color:#fff;}
-.btn-preco.laranja{background:var(--laranja);color:#fff;box-shadow:0 8px 24px rgba(245,124,0,.35);}
-.btn-preco.laranja:hover{background:#E65100;transform:translateY(-2px);}
-.vagas{text-align:center;margin-top:1rem;font-size:12px;color:var(--laranja);font-weight:600;}
-.vagas-bar{height:6px;background:var(--cinza2);border-radius:3px;margin:8px auto;max-width:200px;overflow:hidden;}
-.vagas-fill{height:100%;background:linear-gradient(90deg,var(--laranja),var(--laranja2));border-radius:3px;width:70%;transition:width 1s;}
-
-/* GARANTIA */
-.garantia{background:var(--cinza1);}
-.garantia-box{background:#fff;border-radius:var(--radius);border:2px solid var(--azulclaro);padding:3rem;display:flex;align-items:center;gap:2.5rem;max-width:820px;margin:3rem auto 0;}
-.garantia-icon{font-size:4rem;flex-shrink:0;}
-.garantia-box h3{font-size:22px;font-weight:800;color:var(--texto);margin-bottom:.6rem;}
-.garantia-box p{font-size:15px;color:var(--texto3);line-height:1.65;}
-
-/* FAQ */
-.faq-list{max-width:720px;margin:3rem auto 0;display:flex;flex-direction:column;gap:1rem;}
-.faq-item{border:1px solid var(--cinza2);border-radius:var(--radius2);overflow:hidden;transition:box-shadow .2s;}
-.faq-item.open{box-shadow:var(--sombra);}
-.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;cursor:pointer;font-size:15px;font-weight:600;color:var(--texto);background:#fff;user-select:none;gap:1rem;}
-.faq-q:hover{background:var(--cinza1);}
-.faq-arrow{font-size:18px;color:var(--azul);transition:transform .25s;flex-shrink:0;}
-.faq-item.open .faq-arrow{transform:rotate(180deg);}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .35s;}
-.faq-item.open .faq-a{max-height:300px;}
-.faq-a-inner{padding:0 1.5rem 1.25rem;font-size:14px;color:var(--texto3);line-height:1.7;background:#fff;}
-
-/* CTA FINAL */
-.cta-final{background:linear-gradient(145deg,#05235A,#0B3D91);padding:6rem 1.5rem;text-align:center;}
-.cta-final h2{font-size:clamp(1.75rem,3.5vw,2.75rem);font-weight:800;color:#fff;margin-bottom:1rem;line-height:1.2;}
-.cta-final h2 span{color:#FFB74D;}
-.cta-final p{font-size:16px;color:rgba(255,255,255,.7);margin-bottom:2.5rem;}
-.cta-final-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
-
-/* FOOTER */
-footer{background:#0F172A;padding:3rem 1.5rem;}
-.footer-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;}
-.footer-logo{background:rgba(255,255,255,.12);border-radius:10px;padding:5px 12px;display:inline-flex;}
-.footer-logo img{height:42px;width:auto;display:block;}
-.footer-links{display:flex;gap:1.5rem;}
-.footer-links a{font-size:13px;color:rgba(255,255,255,.45);text-decoration:none;}
-.footer-links a:hover{color:rgba(255,255,255,.8);}
-.footer-copy{font-size:12px;color:rgba(255,255,255,.3);}
-
-/* ANIMAÇÕES SCROLL */
-.fade-up{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
-.fade-up.visible{opacity:1;transform:translateY(0);}
-
-/* RESPONSIVE */
-@media(max-width:768px){
-  .hero-inner{grid-template-columns:1fr;}
-  .hero-mockup{display:none;}
-  .stats-inner{grid-template-columns:repeat(2,1fr);}
-  .problema-grid,.features-grid,.passos{grid-template-columns:1fr;}
-  .passos::before{display:none;}
-  .preco-grid{grid-template-columns:1fr;}
-  .garantia-box{flex-direction:column;text-align:center;}
-  .nav-links{display:none;}
-}
-</style>
-</head>
-<body>
-
-<!-- NAV -->
-<nav id="nav">
-  <div class="nav-inner">
-    <div class="nav-logo"><a href="#"><img src="logo-vendas.png" alt="SimulaPro"/></a></div>
-    <div class="nav-links">
-      <a href="#features">Funcionalidades</a>
-      <a href="#preco">Preços</a>
-      <a href="#faq">FAQ</a>
-    </div>
-    <div style="display:flex;gap:.75rem;align-items:center">
-      <a href="login.html" class="btn-nav-login">Entrar</a>
-      <a href="#preco" class="btn-nav-cta">Assinar Agora</a>
-    </div>
-  </div>
-</nav>
-
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-inner">
-    <div class="hero-content">
-      <div class="hero-badge"><span></span> 🔥 Plano anual sai por R$50/mês</div>
-      <h1>Feche mais propostas.<br/>Perca menos <span>tempo</span>.</h1>
-      <p class="hero-sub">O SimulaPro calcula financiamento imobiliário em minutos — taxas oficiais, regras da Caixa, FGTS, seguro e renda mínima. Tudo pronto para apresentar ao cliente.</p>
-      <div class="hero-ctas">
-        <a href="#preco" class="btn-hero-primary">🚀 Quero Assinar o SimulaPro</a>
-        <a href="#features" class="btn-hero-secondary">Ver como funciona →</a>
-      </div>
-      <div class="hero-trust">
-        <div class="hero-trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#4CAF50"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          Sem contrato de fidelidade
-        </div>
-        <div class="hero-trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#4CAF50"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          Acesso imediato após pagamento
-        </div>
-        <div class="hero-trust-item">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="#4CAF50"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          7 dias de garantia
-        </div>
-      </div>
-    </div>
-    <div class="hero-mockup">
-      <div class="mockup-glow"></div>
-      <div class="mockup-wrap">
-        <div class="mockup-card">
-          <!-- Header -->
-          <div class="mockup-header">
-            <div>
-              <div class="mockup-header-title">📊 Simulação de Proposta</div>
-              <div class="mockup-header-sub">SimulaPro · Simulador de Financiamento Imobiliário</div>
-            </div>
-            <div class="mockup-badge">MCMV 2026</div>
-          </div>
-          <!-- Info do cliente -->
-          <div class="mockup-info-row">
-            <div class="mockup-info-cell"><div class="mockup-info-label">Cliente</div><div class="mockup-info-value">Joyce Cristina</div></div>
-            <div class="mockup-info-cell"><div class="mockup-info-label">Empreendimento</div><div class="mockup-info-value">Heitor-Pierrot</div></div>
-            <div class="mockup-info-cell"><div class="mockup-info-label">Tipologia</div><div class="mockup-info-value">2 qts suite + vaga</div></div>
-          </div>
-          <!-- Parcela destaque -->
-          <div class="mockup-parcela">
-            <div>
-              <div class="mockup-parcela-label">Parcela após entrega das chaves</div>
-              <div class="mockup-parcela-value">R$ 5.164,97<span style="font-size:11px;font-weight:500;opacity:.7"> /mês</span></div>
-              <div class="mockup-parcela-sub">420 parcelas · iniciando em R$ 5.164,97 · encerrando em R$ 1.038,42</div>
-            </div>
-            <div class="mockup-parcela-badge">Sistema SAC</div>
-          </div>
-          <!-- Corpo -->
-          <div class="mockup-body">
-            <div class="mockup-box cinza">
-              <div class="mockup-box-label">Valores da Proposta</div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Valor da unidade</span><span class="mockup-box-val">R$ 520.000</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Financiamento</span><span class="mockup-box-val">R$ 432.000</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Entrada total</span><span class="mockup-box-val">R$ 35.000</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Seguro de obra</span><span class="mockup-box-val">R$ 32.091</span></div>
-            </div>
-            <div class="mockup-box verde">
-              <div class="mockup-box-label verde">🏆 Economia com o Programa</div>
-              <div class="mockup-box-row"><span class="mockup-box-item">INCC (30% da obra)</span><span class="mockup-box-val verde">R$ 156.000</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">RGI / ITBI</span><span class="mockup-box-val verde">R$ 29.900</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Laudêmio</span><span class="mockup-box-val verde">R$ 29.900</span></div>
-              <div class="mockup-box-row"><span class="mockup-box-item">Decoração</span><span class="mockup-box-val verde">R$ 0</span></div>
-            </div>
-          </div>
-          <!-- Total economia -->
-          <div class="mockup-total">
-            <div class="mockup-total-label">🏆 Total de Economia com o Programa</div>
-            <div class="mockup-total-value">R$ 247.891</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- STATS -->
-<div class="stats">
-  <div class="stats-inner">
-    <div class="stat-item fade-up">
-      <div class="stat-num"><span id="c1">0</span>seg</div>
-      <div class="stat-label">Para gerar uma<br/>proposta completa</div>
-    </div>
-    <div class="stat-item fade-up">
-      <div class="stat-num">R$<span id="c2">0</span>k</div>
-      <div class="stat-label">Valor médio dos<br/>imóveis simulados</div>
-    </div>
-    <div class="stat-item fade-up">
-      <div class="stat-num"><span id="c3">0</span>%</div>
-      <div class="stat-label">Das regras da Caixa<br/>implementadas</div>
-    </div>
-    <div class="stat-item fade-up">
-      <div class="stat-num"><span id="c4">0</span>h</div>
-      <div class="stat-label">Disponível por dia,<br/>de qualquer lugar</div>
-    </div>
-  </div>
-</div>
-
-<!-- COMPARAÇÃO -->
-<section style="background:#fff;padding:5rem 1.5rem;">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag" style="background:#FEE2E2;color:#991B1B;">O Problema</div>
-      <h2 class="section-title">O site da Caixa tem <span style="color:#DC2626;">várias telas</span><br/>e códigos para decorar</h2>
-      <p class="section-sub">Cada faixa de renda tem um código diferente. O corretor precisa navegar por múltiplas telas, lembrar qual código usar e ainda correr o risco de calcular errado.</p>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-top:3rem;">
-
-      <!-- LADO CAIXA -->
-      <div class="fade-up" style="border:2px solid #FECACA;border-radius:var(--radius);overflow:hidden;">
-        <div style="background:#DC2626;padding:14px 20px;display:flex;align-items:center;gap:10px;">
-          <span style="font-size:18px;">🏦</span>
-          <div>
-            <div style="color:#fff;font-size:13px;font-weight:700;">Site da Caixa Econômica</div>
-            <div style="color:rgba(255,255,255,.65);font-size:11px;">Processo atual do corretor</div>
-          </div>
-          <div style="margin-left:auto;background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;">😰 Difícil</div>
-        </div>
-        <div style="padding:16px;background:#FFF5F5;">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">1</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Acessar o portal habitacional</div>
-                <div style="font-size:10px;color:#94A3B8;">Encontrar a página certa entre dezenas</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">2</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Descobrir a faixa de renda</div>
-                <div style="font-size:10px;color:#94A3B8;">Faixa 1, 2, 3 ou 4 — cada uma tem regra diferente</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">3</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Digitar o código da modalidade</div>
-                <div style="font-size:10px;color:#94A3B8;font-family:'DM Mono',monospace;">Ex: MCMV-F2-SAC-IPCA-08 🤯</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">4</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Navegar por mais 4 telas</div>
-                <div style="font-size:10px;color:#94A3B8;">Preenchendo campos espalhados e repetidos</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #FECACA;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">5</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Torcer para não errar a faixa</div>
-                <div style="font-size:10px;color:#94A3B8;">Erro no código = resultado errado = venda perdida</div>
-              </div>
-            </div>
-          </div>
-          <div style="margin-top:12px;background:#FEE2E2;border-radius:8px;padding:10px 14px;text-align:center;">
-            <div style="font-size:11px;font-weight:700;color:#991B1B;">⏱️ Tempo médio: 15 a 25 minutos por simulação</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- VS -->
-      <div class="fade-up" style="display:flex;flex-direction:column;align-items:center;gap:.5rem;">
-        <div style="width:48px;height:48px;background:linear-gradient(135deg,#DC2626,#0B3D91);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 20px rgba(11,61,145,.3);">VS</div>
-      </div>
-
-      <!-- LADO SIMULAPRO -->
-      <div class="fade-up" style="border:2px solid #BBF7D0;border-radius:var(--radius);overflow:hidden;">
-        <div style="background:linear-gradient(135deg,#0B3D91,#1565C0);padding:14px 20px;display:flex;align-items:center;gap:10px;">
-          <div style="background:#fff;border-radius:6px;padding:3px 8px;display:inline-flex;"><img src="logo-vendas.png" style="height:30px;width:auto;display:block;"/></div>
-          <div style="margin-left:auto;background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;">😊 Simples</div>
-        </div>
-        <div style="padding:16px;background:#F0FDF4;">
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            <div style="background:#fff;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#059669;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">1</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Fazer login</div>
-                <div style="font-size:10px;color:#94A3B8;">Email + senha. Acessa de qualquer lugar</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#059669;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">2</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Preencher 4 campos na mesma tela</div>
-                <div style="font-size:10px;color:#94A3B8;">Valor, renda, FGTS e prazo — só isso</div>
-              </div>
-            </div>
-            <div style="background:#fff;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;">
-              <div style="width:22px;height:22px;background:#059669;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;flex-shrink:0;">3</div>
-              <div>
-                <div style="font-size:11px;font-weight:600;color:#0F172A;">Resultado instantâneo</div>
-                <div style="font-size:10px;color:#94A3B8;">Faixa detectada automaticamente, sem código</div>
-              </div>
-            </div>
-          </div>
-          <div style="background:#fff;border:2px solid #6EE7B7;border-radius:8px;padding:12px 14px;margin-top:8px;">
-            <div style="font-size:10px;font-weight:700;color:#065F46;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">Proposta gerada automaticamente</div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:10px;color:#64748B;">Parcela após entrega</span>
-              <span style="font-size:10px;font-weight:700;color:#0F172A;font-family:'DM Mono',monospace;">R$ 5.164,97</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
-              <span style="font-size:10px;color:#64748B;">Economia com o programa</span>
-              <span style="font-size:10px;font-weight:700;color:#059669;font-family:'DM Mono',monospace;">R$ 247.891</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;">
-              <span style="font-size:10px;color:#64748B;">Projeção de valorização</span>
-              <span style="font-size:10px;font-weight:700;color:#0B3D91;font-family:'DM Mono',monospace;">+ R$ 78.000</span>
-            </div>
-          </div>
-          <div style="margin-top:12px;background:#D1FAE5;border-radius:8px;padding:10px 14px;text-align:center;">
-            <div style="font-size:11px;font-weight:700;color:#065F46;">⚡ Tempo médio: menos de 5 minutos</div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- PROBLEMA -->
-<section class="problema">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">O Problema</div>
-      <h2 class="section-title">Todo corretor já perdeu venda<br/>por <span>conta errada</span></h2>
-      <p class="section-sub">Calcular financiamento na mão é lento, impreciso e afasta o cliente. O SimulaPro resolve isso em segundos.</p>
-    </div>
-    <div class="problema-grid">
-      <div class="problema-card fade-up">
-        <div class="problema-icon">⏱️</div>
-        <h3>Tempo perdido calculando</h3>
-        <p>Você usa Excel, calculadora e chuta valores. O cliente espera. A proposta demora. Muitas vezes ele vai embora antes.</p>
-      </div>
-      <div class="problema-card fade-up">
-        <div class="problema-icon">❌</div>
-        <h3>Conta errada, venda perdida</h3>
-        <p>Uma taxa errada ou regra de renda calculada no modo antigo pode reprovar o cliente na Caixa e destruir a negociação.</p>
-      </div>
-      <div class="problema-card fade-up">
-        <div class="problema-icon">😰</div>
-        <h3>Insegurança na apresentação</h3>
-        <p>Chegar numa reunião sem saber o valor exato da parcela passa insegurança. O cliente percebe e a venda esfria.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURES -->
-<section id="features">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">Funcionalidades</div>
-      <h2 class="section-title">Tudo que você precisa<br/>em <span>um lugar só</span></h2>
-      <p class="section-sub">Construído com as regras reais do programa habitacional — sem chutes, sem simplificações.</p>
-    </div>
-    <div class="features-grid">
-      <div class="feature-card fade-up">
-        <div class="feature-icon">🏦</div>
-        <h3>Taxas Oficiais Atualizadas</h3>
-        <p>Todas as faixas de renda com as taxas reais. De 1,5% a 8,16% ao ano, calculadas corretamente por faixa.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">💰</div>
-        <h3>FGTS com Teto Correto</h3>
-        <p>O sistema aplica o limite de uso do FGTS conforme as regras vigentes, sem estourar o teto permitido.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">📊</div>
-        <h3>Análise de Renda Mínima</h3>
-        <p>Calcula automaticamente se a renda do cliente aprova o financiamento com a regra dos 30% da parcela.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">🛡️</div>
-        <h3>Seguro Habitacional Incluso</h3>
-        <p>O seguro gradual já entra no cálculo da parcela — sem surpresas para o cliente na hora de assinar.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">📄</div>
-        <h3>Exportação em PDF</h3>
-        <p>Gere uma proposta profissional em PDF para enviar ao cliente pelo WhatsApp ou apresentar pessoalmente.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">📈</div>
-        <h3>Projeção de Valorização Editável</h3>
-        <p>Informe o percentual de valorização esperado da região e o simulador calcula o lucro estimado na entrega — você ajusta o número de acordo com o histórico local.</p>
-      </div>
-      <div class="feature-card fade-up">
-        <div class="feature-icon">🔒</div>
-        <h3>Acesso Seguro e Individual</h3>
-        <p>Login e senha exclusivos para cada corretor. Seus dados são seus — nenhum outro corretor vê suas simulações.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- AMORTIZAÇÃO -->
-<section class="amort-section">
-  <div class="amort-inner">
-    <div class="fade-up">
-      <div class="amort-tag">Simulador de Amortização</div>
-      <h2 class="amort-title">Mostre ao cliente quanto ele<br/>economiza com <span>amortizações</span></h2>
-      <p class="amort-sub">O SimulaPro tem um simulador completo de amortizações — o corretor lança FGTS, PLR, 13º ou qualquer aporte extra e o sistema recalcula o financiamento na hora, com todas as opções do banco.</p>
-      <ul class="amort-list">
-        <li>
-          <div class="al-icon">➕</div>
-          <div class="al-text">
-            <strong>Múltiplas amortizações em sequência</strong>
-            <span>Lance quantos aportes quiser — FGTS aniversário, PLR, recurso próprio ou outros — e veja o impacto acumulado de todas.</span>
-          </div>
-        </li>
-        <li>
-          <div class="al-icon">🔀</div>
-          <div class="al-text">
-            <strong>SAC e PRICE com cenários diferentes</strong>
-            <span>No SAC mostra nova parcela e prazo cortado. No PRICE dá as duas opções: reduzir o prazo ou reduzir a parcela — o cliente escolhe.</span>
-          </div>
-        </li>
-        <li>
-          <div class="al-icon">💰</div>
-          <div class="al-text">
-            <strong>Economia real em juros calculada</strong>
-            <span>O sistema soma a economia total de juros e o prazo reduzido com todas as amortizações aplicadas — número que convence qualquer cliente.</span>
-          </div>
-        </li>
-        <li>
-          <div class="al-icon">⚠️</div>
-          <div class="al-text">
-            <strong>Alerta de excesso automático</strong>
-            <span>Se o cliente digitar um valor maior que o saldo disponível, o simulador avisa o valor efetivo e o excedente que não entra — sem confusão.</span>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <!-- MOCKUP VISUAL -->
-    <div class="amort-mock fade-up">
-      <div class="amort-mock-hd">Simulação de amortização</div>
-
-      <div class="amort-evento">
-        <div class="amort-evento-hd">
-          <span class="amort-evento-nome">📅 Parcela 24 — FGTS Aniversário</span>
-          <span class="amort-evento-val">R$ 18.400</span>
-        </div>
-        <div class="amort-cols">
-          <div class="amort-col">
-            <div class="amort-col-label">Saldo antes</div>
-            <div class="amort-col-val branco">R$ 312.540</div>
-          </div>
-          <div class="amort-col">
-            <div class="amort-col-label">Saldo após</div>
-            <div class="amort-col-val verde">R$ 294.140</div>
-          </div>
-        </div>
-        <div class="amort-opts" style="margin-top:.6rem">
-          <div class="amort-opt a">
-            <div class="opt-label">Opção A — Reduzir prazo</div>
-            <div class="opt-val">420 → 387 meses · parcela mantida</div>
-          </div>
-          <div class="amort-opt b">
-            <div class="opt-label">Opção B — Reduzir parcela</div>
-            <div class="opt-val">R$ 2.841 → R$ 2.630 / mês</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="amort-evento" style="border-left-color:#818CF8">
-        <div class="amort-evento-hd">
-          <span class="amort-evento-nome">📅 Parcela 48 — PLR</span>
-          <span class="amort-evento-val" style="color:#818CF8">R$ 12.000</span>
-        </div>
-        <div class="amort-cols">
-          <div class="amort-col">
-            <div class="amort-col-label">Saldo antes</div>
-            <div class="amort-col-val branco">R$ 281.390</div>
-          </div>
-          <div class="amort-col">
-            <div class="amort-col-label">Saldo após</div>
-            <div class="amort-col-val verde">R$ 269.390</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="amort-resumo">
-        <div class="amort-resumo-item">
-          <div class="label">Total amortizado</div>
-          <div class="val">R$ 30.400</div>
-        </div>
-        <div class="amort-resumo-item">
-          <div class="label">Juros economizados</div>
-          <div class="val">R$ 87.320</div>
-        </div>
-        <div class="amort-resumo-item">
-          <div class="label">Prazo reduzido</div>
-          <div class="val">64 meses</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ECONOMIA -->
-<section style="background:linear-gradient(135deg,#F0FDF4,#ECFDF5);padding:5rem 1.5rem;">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag" style="background:#D1FAE5;color:#065F46;">Economia Real</div>
-      <h2 class="section-title">Seu cliente economiza em média<br/><span style="color:#059669;">R$ 247.891</span> por compra</h2>
-      <p class="section-sub">Comprando pela Caixa com o programa habitacional, o cliente tem benefícios que a maioria dos corretores não explica. Com o SimulaPro, você apresenta tudo isso com números reais.</p>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;">
-      <div class="fade-up" style="background:#fff;border-radius:var(--radius);padding:1.75rem;border:1px solid #A7F3D0;text-align:center;">
-        <div style="font-size:1.75rem;font-weight:800;color:#059669;font-family:'DM Mono',monospace;line-height:1;">R$156k</div>
-        <div style="font-size:13px;font-weight:700;color:#065F46;margin:.5rem 0 .35rem;">Sem INCC</div>
-        <div style="font-size:12px;color:#6B7280;line-height:1.5;">Saldo congelado após assinatura CEF. Nenhum reajuste durante a obra.</div>
-      </div>
-      <div class="fade-up" style="background:#fff;border-radius:var(--radius);padding:1.75rem;border:1px solid #A7F3D0;text-align:center;">
-        <div style="font-size:1.75rem;font-weight:800;color:#059669;font-family:'DM Mono',monospace;line-height:1;">R$29,9k</div>
-        <div style="font-size:13px;font-weight:700;color:#065F46;margin:.5rem 0 .35rem;">Sem RGI e ITBI</div>
-        <div style="font-size:12px;color:#6B7280;line-height:1.5;">Documentação de registro isenta — paga pelo programa.</div>
-      </div>
-      <div class="fade-up" style="background:#fff;border-radius:var(--radius);padding:1.75rem;border:1px solid #A7F3D0;text-align:center;">
-        <div style="font-size:1.75rem;font-weight:800;color:#059669;font-family:'DM Mono',monospace;line-height:1;">R$29,9k</div>
-        <div style="font-size:13px;font-weight:700;color:#065F46;margin:.5rem 0 .35rem;">Sem Laudêmio</div>
-        <div style="font-size:12px;color:#6B7280;line-height:1.5;">Taxa de transferência de terreno isenta nas regiões do programa.</div>
-      </div>
-      <div class="fade-up" style="background:#fff;border-radius:var(--radius);padding:1.75rem;border:1px solid #A7F3D0;text-align:center;">
-        <div style="font-size:1.75rem;font-weight:800;color:#059669;font-family:'DM Mono',monospace;line-height:1;">R$0</div>
-        <div style="font-size:13px;font-weight:700;color:#065F46;margin:.5rem 0 .35rem;">Decoração Inclusa</div>
-        <div style="font-size:12px;color:#6B7280;line-height:1.5;">Taxa de ligação e decoração entregue pela construtora sem custo extra.</div>
-      </div>
-    </div>
-    <div class="fade-up" style="background:#065F46;border-radius:var(--radius);padding:1.5rem 2rem;margin-top:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
-      <div style="color:rgba(255,255,255,.8);font-size:14px;max-width:500px;line-height:1.6;">🔒 <strong style="color:#fff;">Saldo congelado sem INCC após assinatura CEF.</strong> Por pagar o seguro de obra, o cliente não paga reajuste de índice nem documentações — e o SimulaPro calcula e apresenta tudo isso automaticamente na proposta.</div>
-      <div style="text-align:center;flex-shrink:0;">
-        <div style="font-size:11px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px;">Economia total média</div>
-        <div style="font-size:2.5rem;font-weight:800;color:#6EE7B7;font-family:'DM Mono',monospace;line-height:1;">R$ 247.891</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- COMO FUNCIONA -->
-<section class="como">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">Como Funciona</div>
-      <h2 class="section-title">Da reunião à proposta<br/>em menos de 5 minutos</h2>
-      <p class="section-sub" style="color:rgba(255,255,255,.65)">Sem instalação, sem treinamento complicado. Abre no celular ou computador e já usa.</p>
-    </div>
-    <div class="passos">
-      <div class="passo fade-up">
-        <div class="passo-num">1</div>
-        <h3>Insira os dados</h3>
-        <p>Valor do imóvel, renda do cliente, FGTS disponível e prazo desejado. Leva apenas alguns minutos.</p>
-      </div>
-      <div class="passo fade-up">
-        <div class="passo-num">2</div>
-        <h3>Simulação automática</h3>
-        <p>O SimulaPro aplica todas as regras oficiais e calcula parcela, taxa, enquadramento e aprovação de renda.</p>
-      </div>
-      <div class="passo fade-up">
-        <div class="passo-num">3</div>
-        <h3>Apresente ou exporte</h3>
-        <p>Mostre na tela para o cliente ou exporte em PDF para enviar pelo WhatsApp na hora. Proposta pronta.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- PREÇO -->
-<section id="preco">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">Planos</div>
-      <h2 class="section-title">Invista menos que um<br/><span>café por dia</span></h2>
-      <p class="section-sub">Uma venda a mais por mês já paga o plano por anos. Sem contratos, cancela quando quiser.</p>
-    </div>
-    <div class="preco-grid">
-      <div class="preco-card fade-up">
-        <div class="preco-nome">Plano Mensal</div>
-        <div class="preco-valor">R$70<small>/mês</small></div>
-        <div class="preco-periodo">Cobrado mensalmente · Cancela quando quiser</div>
-        <ul class="preco-features">
-          <li>Simulações ilimitadas</li>
-          <li>Exportação em PDF</li>
-          <li>Acesso completo a todas as faixas</li>
-          <li>Login e senha exclusivos</li>
-          <li>Atualizações automáticas de taxas</li>
-        </ul>
-        <a href="#" class="btn-preco azul" onclick="abrirCheckout('mensal');return false;">Assinar Mensal</a>
-      </div>
-      <div class="preco-card destaque fade-up">
-        <div class="preco-badge">🔥 MELHOR PREÇO</div>
-        <div class="preco-nome">Plano Anual</div>
-        <div class="preco-valor">R$50<small>/mês</small></div>
-        <div class="preco-periodo">R$600 cobrado à vista uma vez por ano</div>
-        <ul class="preco-features">
-          <li class="laranja">Tudo do plano mensal</li>
-          <li class="laranja">Economia de R$240 por ano</li>
-          <li class="laranja">Preço travado pelos 12 meses</li>
-          <li class="laranja">Acesso prioritário a novos recursos</li>
-          <li class="laranja">Suporte direto com o desenvolvedor</li>
-        </ul>
-        <a href="#" class="btn-preco laranja" onclick="abrirCheckout('anual');return false;">Assinar Plano Anual →</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Modal checkout (assinatura Asaas) -->
-<div class="modal-overlay" id="modalCheckout">
-  <div class="modal-box">
-    <div id="checkoutForm">
-      <h3 id="checkoutTitulo">💳 Assinar SimulaPro</h3>
-      <p id="checkoutSub">Preencha seus dados para gerar o pagamento — cartão, Pix ou boleto.</p>
-      <div class="modal-field">
-        <label for="ckNome">Nome completo</label>
-        <input type="text" id="ckNome" placeholder="Ex: João Silva" autocomplete="name"/>
-      </div>
-      <div class="modal-field">
-        <label for="ckEmail">E-mail</label>
-        <input type="email" id="ckEmail" placeholder="seu@email.com" autocomplete="email"/>
-      </div>
-      <div class="modal-field">
-        <label for="ckEmailConfirm">Confirme seu e-mail</label>
-        <input type="email" id="ckEmailConfirm" placeholder="digite novamente" autocomplete="off" onpaste="return false" oncopy="return false" oncut="return false"/>
-      </div>
-      <div class="modal-field">
-        <label for="ckCpf">CPF</label>
-        <input type="text" id="ckCpf" placeholder="000.000.000-00" autocomplete="off"/>
-      </div>
-      <div class="modal-field">
-        <label for="ckTel">WhatsApp / Telefone</label>
-        <input type="tel" id="ckTel" placeholder="(21) 99999-9999" autocomplete="tel"/>
-      </div>
-      <div class="modal-field">
-        <label for="ckCupom">Cupom de desconto (opcional)</label>
-        <input type="text" id="ckCupom" placeholder="Ex: TESTE30" autocomplete="off" style="text-transform:uppercase" oninput="agendarCheckCupom()"/>
-      </div>
-      <div class="modal-field" style="display:flex;align-items:flex-start;gap:8px;margin-top:4px">
-        <input type="checkbox" id="ckTermos" style="margin-top:3px;flex-shrink:0;width:16px;height:16px;cursor:pointer"/>
-        <label for="ckTermos" style="font-size:12px;font-weight:400;color:#475569;line-height:1.5;cursor:pointer">Li e aceito os <a href="termos.html" target="_blank" rel="noopener" style="color:#0B3D91;font-weight:600">Termos de Uso e a Política de Privacidade</a>.</label>
-      </div>
-      <div class="modal-btns">
-        <button class="btn-modal-cancel" onclick="fecharCheckout()">Cancelar</button>
-        <button class="btn-modal-submit" id="btnCheckout" onclick="enviarCheckout()">Ir para pagamento →</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- GARANTIA -->
-<section class="garantia">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">Garantia</div>
-      <h2 class="section-title">Risco <span>zero</span> para você</h2>
-    </div>
-    <div class="garantia-box fade-up">
-      <div class="garantia-icon">🛡️</div>
-      <div>
-        <h3>7 dias de garantia incondicional</h3>
-        <p>Assine, use o SimulaPro por 7 dias e veja a diferença nas suas apresentações. Se não ficar satisfeito por qualquer motivo, devolvemos 100% do valor pago — sem perguntas, sem burocracia. Basta enviar uma mensagem.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FAQ -->
-<section id="faq">
-  <div class="section-inner">
-    <div class="text-center fade-up">
-      <div class="section-tag">Dúvidas</div>
-      <h2 class="section-title">Perguntas <span>frequentes</span></h2>
-    </div>
-    <div class="faq-list">
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          Precisa instalar algum programa? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">Não. O SimulaPro roda direto no navegador — Chrome, Safari, Edge ou qualquer um. Funciona no celular, tablet e computador. Basta ter internet e fazer login.</div></div>
-      </div>
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          As taxas são atualizadas automaticamente? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">Sim. Quando as taxas oficiais mudam, atualizamos o sistema e você já usa a versão correta na próxima vez que acessar — sem precisar fazer nada.</div></div>
-      </div>
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          Posso usar para qualquer imóvel ou só MCMV? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">O simulador cobre tanto o programa habitacional quanto o SBPE (Sistema Brasileiro de Poupança e Empréstimo), que é usado para imóveis acima do limite de enquadramento. O sistema detecta automaticamente qual modalidade se aplica com base na renda e no valor do imóvel.</div></div>
-      </div>
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          Como funciona o cancelamento? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">Sem burocracia. Basta enviar uma mensagem e cancelamos na hora. Você mantém o acesso até o fim do período pago. Sem multa, sem justificativa necessária.</div></div>
-      </div>
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          Qual a diferença entre o plano mensal e o anual? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">O plano mensal custa R$70 e é cobrado todo mês. O plano anual sai por R$50/mês — cobrado uma única vez por ano (R$600) — uma economia de R$240 no período. Os dois dão acesso completo ao SimulaPro.</div></div>
-      </div>
-      <div class="faq-item fade-up">
-        <div class="faq-q" onclick="toggleFaq(this)">
-          Posso trocar minha senha? <span class="faq-arrow">⌄</span>
-        </div>
-        <div class="faq-a"><div class="faq-a-inner">Sim. Dentro do próprio simulador tem a opção de trocar a senha. Ao trocar, a senha antiga para de funcionar imediatamente e você recebe uma confirmação por e-mail.</div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- CTA FINAL -->
-<section class="cta-final">
-  <div class="section-inner">
-    <h2 class="fade-up">Chega de perder venda<br/>por <span>conta errada</span>.</h2>
-    <p class="fade-up">Junte-se aos corretores que já apresentam propostas com confiança — em segundos, de qualquer lugar.</p>
-    <div class="cta-final-btns fade-up">
-      <a href="#preco" class="btn-hero-primary">🚀 Ver Planos e Assinar</a>
-      <a href="login.html" class="btn-hero-secondary">Já tenho conta → Entrar</a>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-logo"><img src="logo-vendas.png" alt="SimulaPro"/></div>
-    <div class="footer-links">
-      <a href="#features">Funcionalidades</a>
-      <a href="#preco">Preços</a>
-      <a href="#faq">FAQ</a>
-      <a href="termos.html">Termos de Uso e Privacidade</a>
-      <a href="login.html">Entrar</a>
-      <a href="https://wa.me/5521978901629" target="_blank" rel="noopener">(21) 97890-1629</a>
-      <a href="mailto:simulador.wc@gmail.com">Suporte</a>
-      <a href="https://instagram.com/simulapro.app" target="_blank" rel="noopener">@simulapro.app</a>
-    </div>
-    <div class="footer-copy">© 2026 SimulaPro · Todos os direitos reservados</div>
-  </div>
-</footer>
-
-<script>
-// NAV scroll
-window.addEventListener('scroll',function(){
-  document.getElementById('nav').classList.toggle('scrolled',window.scrollY>20);
-});
-
-// Scroll animations
-var observer=new IntersectionObserver(function(entries){
-  entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('visible');}});
-},{threshold:.15});
-document.querySelectorAll('.fade-up').forEach(function(el){observer.observe(el);});
-
-// Contadores animados
-function animCount(id,target,prefix,suffix,duration){
-  var el=document.getElementById(id);
-  var start=0;var step=target/60;var current=0;
-  var interval=setInterval(function(){
-    current+=step;
-    if(current>=target){current=target;clearInterval(interval);}
-    el.textContent=Math.round(current)+(suffix||'');
-  },duration/60);
-}
-var countersStarted=false;
-var statsObserver=new IntersectionObserver(function(entries){
-  if(entries[0].isIntersecting&&!countersStarted){
-    countersStarted=true;
-    animCount('c1',10,'','',1000);
-    animCount('c2',320,'','',1200);
-    animCount('c3',100,'','',1000);
-    animCount('c4',24,'','',800);
-  }
-},{threshold:.5});
-statsObserver.observe(document.querySelector('.stats'));
-
-// FAQ toggle
-function toggleFaq(el){
-  var item=el.parentElement;
-  var isOpen=item.classList.contains('open');
-  document.querySelectorAll('.faq-item.open').forEach(function(i){i.classList.remove('open');});
-  if(!isOpen)item.classList.add('open');
-}
-
-</script>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script>
-var _sb = supabase.createClient(
-  'https://uefnirdmhtsbpdxnonnd.supabase.co',
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlZm5pcmRtaHRzYnBkeG5vbm5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNzEwOTQsImV4cCI6MjA5Nzc0NzA5NH0.eUkpLvQ0Wqz1LAUrAVuBqAPhjR3WFJZ7RaNrPLNro4s'
-);
-
-var _planoSelecionado = null;
-// Permite abrir o checkout direto num plano específico via link, ex:
-// vendas.html?plano=mensal&cupom=TESTE30 — evita depender de qual botão
-// a pessoa clica na seção de preços.
-(function(){
-  var params = new URLSearchParams(window.location.search);
-  var planoUrl = params.get('plano');
-  var cupomUrl = params.get('cupom');
-  if(planoUrl === 'mensal' || planoUrl === 'anual'){
-    window.addEventListener('DOMContentLoaded', function(){
-      abrirCheckout(planoUrl);
-      if(cupomUrl){
-        document.getElementById('ckCupom').value = cupomUrl;
-        atualizarPrecoCupom();
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="logo.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://simulapro.app.br/" />
+    <meta property="og:title" content="SimulaPro: faça o número na frente do cliente" />
+    <meta property="og:description" content="Financiamento Caixa (MCMV e SBPE), fluxo pela construtora, amortização e PDF da proposta em uma tela só. Garantia de 7 dias." />
+    <meta property="og:image" content="https://simulapro.app.br/logo-vendas.png" />
+    <title>SimulaPro: simulação de financiamento na frente do cliente</title>
+    <meta name="description" content="Simulador de financiamento imobiliário para corretores. Caixa MCMV e SBPE, fluxo pela construtora, amortização e PDF da proposta em uma tela só. R$ 70/mês ou R$ 600/ano, com garantia de 7 dias." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme:light;
+        --blue:#1565c0; --blue-deep:#0b3d91; --blue-ink:#0a2a5e;
+        --navy:#0a1b33; --navy-2:#10284a;
+        --amber:#f2a93b; --amber-deep:#d98a16; --amber-soft:#fdf1dc;
+        --cream:#faf7f2; --card:#ffffff;
+        --text:#14233a; --muted:#56657a; --line:#e6e0d6; --line-dark:rgba(255,255,255,.12);
+        --ok:#1e8e3e; --no:#c0392b;
+        --r:14px;
+        --shadow:0 1px 2px rgba(10,27,51,.06),0 12px 32px -12px rgba(10,27,51,.18);
       }
-    });
-  }
-})();
-var _precoBase = { mensal:'Plano Mensal — R$70/mês', anual:'Plano Anual — R$600/ano (R$50/mês)' };
-function abrirCheckout(plano){
-  _planoSelecionado = plano;
-  document.getElementById('checkoutTitulo').textContent = '💳 Assinar ' + (plano==='anual'?'Plano Anual':'Plano Mensal');
-  document.getElementById('checkoutSub').textContent = _precoBase[plano] + ' — preencha seus dados para gerar o pagamento.';
-  document.getElementById('modalCheckout').classList.add('open');
-  document.body.style.overflow='hidden';
-}
-var _cupomCheckTimer = null;
-function agendarCheckCupom(){
-  clearTimeout(_cupomCheckTimer);
-  _cupomCheckTimer = setTimeout(atualizarPrecoCupom, 400);
-}
-async function atualizarPrecoCupom(){
-  var cupom = document.getElementById('ckCupom').value.trim();
-  var subEl = document.getElementById('checkoutSub');
-  var base = _precoBase[_planoSelecionado] || '';
-  if(!cupom){
-    subEl.textContent = base + ' — preencha seus dados para gerar o pagamento.';
-    return;
-  }
-  subEl.textContent = 'Verificando cupom...';
-  try{
-    var res = await _sb.functions.invoke('admin-action',{body:{
-      action:'validar_cupom', payload:{ codigo:cupom, plano:_planoSelecionado }
-    }});
-    var d = res.data;
-    if(res.error || !d || !d.valido){
-      var msg = 'cupom inválido';
-      try{ if(res.error){ var body=await res.error.context.json(); if(body&&body.error) msg=body.error.toLowerCase(); } }catch(_){}
-      if(d && d.error) msg = d.error.toLowerCase();
-      msg = msg.replace(/\.+$/,'');
-      subEl.innerHTML = base + ' — <span style="color:#DC2626;font-weight:600">' + msg + '</span>.';
-      return;
-    }
-    subEl.innerHTML = '<span style="text-decoration:line-through;color:#94A3B8">' + base.split('—')[1] + '</span> ' +
-      '<strong style="color:#15803D">R$' + d.valor + ',00/mês com o cupom ' + d.codigo + '</strong> — preencha seus dados para gerar o pagamento.';
-  }catch(e){
-    subEl.textContent = base + ' — preencha seus dados para gerar o pagamento.';
-  }
-}
-function fecharCheckout(){
-  document.getElementById('modalCheckout').classList.remove('open');
-  document.body.style.overflow='';
-  document.getElementById('ckNome').value='';
-  document.getElementById('ckEmail').value='';
-  document.getElementById('ckEmailConfirm').value='';
-  document.getElementById('ckCpf').value='';
-  document.getElementById('ckTel').value='';
-  document.getElementById('ckCupom').value='';
-  document.getElementById('ckTermos').checked=false;
-}
-document.getElementById('modalCheckout').addEventListener('click',function(e){
-  if(e.target===this)fecharCheckout();
-});
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+      body{margin:0;font-family:"Sora",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--cream);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+      a{color:var(--blue)}
+      .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+      h2{font-size:clamp(1.7rem,3.6vw,2.4rem);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em;font-weight:800}
+      .section-sub{color:var(--muted);font-size:1.06rem;max-width:44rem;margin:0 0 38px}
+      section{padding:88px 0;position:relative}
+      section.alt{background:var(--card)}
+      .dark{background:var(--navy);color:#e8eef7}
+      .dark h2{color:#fff}.dark .section-sub{color:#a9b8cc}
+      .grid-bg{background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px}
 
-async function enviarCheckout(){
-  var nome=document.getElementById('ckNome').value.trim();
-  var email=document.getElementById('ckEmail').value.trim();
-  var emailConfirm=document.getElementById('ckEmailConfirm').value.trim();
-  var cpf=document.getElementById('ckCpf').value.replace(/\D/g,'');
-  var tel=document.getElementById('ckTel').value.trim();
-  var cupom=document.getElementById('ckCupom').value.trim();
-  var aceitouTermos=document.getElementById('ckTermos').checked;
-  if(!nome){alert('Informe seu nome completo.');return;}
-  if(!email||!email.includes('@')){alert('Informe um e-mail válido.');return;}
-  if(email.toLowerCase()!==emailConfirm.toLowerCase()){alert('Os e-mails digitados não são iguais. Confira e digite novamente — é nele que chega seu login e senha.');return;}
-  if(cpf.length!==11){alert('Informe um CPF válido.');return;}
-  if(!aceitouTermos){alert('Para continuar, marque que você leu e aceita os Termos de Uso e a Política de Privacidade.');return;}
-  var btn=document.getElementById('btnCheckout');
-  btn.disabled=true;btn.textContent='Gerando pagamento...';
-  try{
-    var res=await _sb.functions.invoke('admin-action',{body:{
-      action:'asaas_checkout',
-      payload:{ nome:nome, email:email, cpfCnpj:cpf, telefone:tel, plano:_planoSelecionado, cupom:cupom||undefined, aceitouTermos:true, userAgent:navigator.userAgent }
-    }});
-    if(res.error){
-      var msg='Erro ao gerar pagamento. Tente novamente.';
-      try{ var body=await res.error.context.json(); if(body&&body.error) msg=body.error; }catch(_){}
-      throw new Error(msg);
-    }
-    if(res.data && res.data.error) throw new Error(res.data.error);
-    if(res.data && res.data.checkoutUrl){
-      window.location.href = res.data.checkoutUrl;
-    } else {
-      throw new Error('Não recebemos o link de pagamento.');
-    }
-  }catch(e){
-    alert('Erro ao gerar pagamento: ' + (e.message||'tente novamente') );
-    btn.disabled=false;btn.textContent='Ir para pagamento →';
-  }
-}
+      /* header */
+      header{position:sticky;top:0;z-index:20;background:rgba(10,27,51,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line-dark)}
+      .nav{display:flex;align-items:center;gap:18px;min-height:66px}
+      .brand{font-weight:800;font-size:1.3rem;color:#fff;text-decoration:none;letter-spacing:-.02em}
+      .brand span{color:var(--amber)}
+      .nav-links{display:flex;gap:2px;margin-left:auto;align-items:center}
+      .nav-links a{color:#d6e0ee;text-decoration:none;font-size:.93rem;font-weight:600;padding:10px 12px;border-radius:10px;min-height:40px;display:inline-flex;align-items:center}
+      .nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
 
-</script>
-</body>
+      /* buttons */
+      .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;font-size:1rem;text-decoration:none;border-radius:12px;padding:14px 24px;min-height:50px;cursor:pointer;border:2px solid transparent;text-align:center;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+      .btn:active{transform:translateY(1px)}
+      .btn-accent,.btn-primary,.btn-light{background:var(--amber);color:var(--navy)!important;box-shadow:0 8px 22px -8px rgba(242,169,59,.7)}
+      .btn-accent:hover,.btn-primary:hover,.btn-light:hover{background:#f6b856;transform:translateY(-2px);box-shadow:0 14px 28px -10px rgba(242,169,59,.75)}
+      .btn-outline{background:transparent;color:var(--text);border-color:#cfc6b6}
+      .btn-outline:hover{border-color:var(--navy);background:rgba(10,27,51,.04)}
+      .dark .btn-outline,.hero .btn-outline,.final .btn-outline{color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+      .dark .btn-outline:hover,.hero .btn-outline:hover,.final .btn-outline:hover{background:rgba(255,255,255,.08)}
+      .btn-small{padding:9px 16px;min-height:40px;font-size:.92rem;box-shadow:none}
+      .nav .btn-primary{color:var(--navy)!important}
+
+      /* hero */
+      .hero{position:relative;overflow:hidden;background:var(--navy);color:#fff;padding:72px 0 88px}
+      .hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 80% 30%,rgba(21,101,192,.55),transparent 70%),radial-gradient(40% 50% at 10% 100%,rgba(242,169,59,.16),transparent 70%);pointer-events:none}
+      .hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(70% 80% at 60% 40%,#000,transparent);-webkit-mask-image:radial-gradient(70% 80% at 60% 40%,#000,transparent);pointer-events:none}
+      .hero .wrap{position:relative;z-index:1}
+      .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+      .hero h1{font-size:clamp(2.1rem,4.8vw,3.4rem);line-height:1.07;margin:0 0 20px;font-weight:800;letter-spacing:-.03em}
+      .hero h1 mark{background:none;color:var(--amber);position:relative;white-space:nowrap}
+      .hero h1 mark::after{content:"";position:absolute;left:0;right:0;bottom:.02em;height:.14em;background:var(--amber);opacity:.35;border-radius:4px}
+      .hero p.lead{font-size:1.14rem;line-height:1.6;margin:0 0 30px;color:#c4d2e6;max-width:33rem}
+      .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+      .hero-note{margin-top:18px;font-size:.92rem;color:#9fb1c9}
+      .hero-note strong{color:#fff}
+      .sim-wrap{position:relative}
+      .sim-card{position:relative;background:#fff;color:var(--text);border-radius:var(--r);padding:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);transform:rotate(1.2deg);transition:transform .4s ease}
+      .sim-card:hover{transform:rotate(0)}
+      .sim-card .sim-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #eee7dc;padding-bottom:12px;margin-bottom:14px}
+      .sim-card .sim-head strong{font-size:1.02rem;color:var(--navy)}
+      .sim-card .sim-head span{font-size:.75rem;color:#1e7a3a;font-weight:700;background:#e7f5ea;border-radius:999px;padding:4px 10px}
+      .sim-rows{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+      .sim-rows .cell label{display:block;font-size:.76rem;font-weight:600;color:var(--muted)}
+      .sim-rows .cell b{font-size:1.08rem;color:var(--navy)}
+      .sim-rows .cell b.blue{color:var(--blue)}
+      .sim-foot{margin-top:16px;background:var(--amber-soft);border-radius:10px;padding:12px 14px;font-size:.88rem;color:#5a3d0b}
+      .sim-foot b{color:var(--navy)}
+      .float-chip{position:absolute;z-index:2;background:#fff;color:var(--navy);border-radius:12px;padding:10px 14px;font-size:.82rem;font-weight:700;box-shadow:0 18px 40px -14px rgba(0,0,0,.55);display:flex;align-items:center;gap:8px;animation:floaty 5s ease-in-out infinite}
+      .float-chip i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--amber);color:var(--navy);font-weight:800}
+      .float-chip.a{left:-26px;bottom:-22px}
+      .float-chip.b{right:-14px;top:-46px;animation-delay:-2.5s}
+      .float-chip.b i{background:#e7f5ea;color:#1e7a3a}
+      @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+      /* proof */
+      .proof{background:var(--navy-2);color:#fff;border-top:1px solid var(--line-dark)}
+      .proof-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+      .proof-item{padding:28px 22px;border-left:1px solid var(--line-dark)}
+      .proof-item:first-child{border-left:0;padding-left:0}
+      .proof-item b{display:block;font-size:2rem;color:var(--amber);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+      .proof-item span{font-size:.88rem;color:#a9b8cc}
+
+      /* pain */
+      .versus{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch}
+      .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;box-shadow:var(--shadow)}
+      .panel h3{margin:0 0 18px;font-size:1.18rem}
+      .panel ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+      .panel li{display:flex;gap:12px;align-items:flex-start;font-size:.99rem}
+      .panel li .mark{flex:0 0 auto;font-weight:800;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+      .mark-no{color:var(--no)}.mark-yes{color:var(--ok)}
+      .panel .mark-no{background:#fbe9e7}
+      .panel.old{background:#f3efe8;border-style:dashed;box-shadow:none;color:#5c6676}
+      .panel.old h3{color:#7a8392}
+      .panel.new{background:var(--navy);color:#e8eef7;border-color:var(--navy);box-shadow:0 30px 60px -30px rgba(10,27,51,.6);transform:translateY(-10px)}
+      .panel.new h3{color:#fff}
+      .panel.new .mark-yes{background:var(--amber);color:var(--navy)}
+      .story{margin-top:34px;color:var(--muted);max-width:46rem;font-size:1.05rem;border-left:4px solid var(--amber);padding-left:18px}
+      .story strong{color:var(--text)}
+
+      /* example */
+      .case-head{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}
+      .chip{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:.9rem;font-weight:600}
+      .chip b{color:var(--blue)}
+      .toggle{display:inline-flex;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:20px}
+      .toggle button{font-family:inherit;font-weight:700;font-size:1rem;border:0;cursor:pointer;padding:10px 28px;min-height:44px;border-radius:9px;background:transparent;color:var(--muted);transition:background .2s,color .2s}
+      .toggle button[aria-pressed="true"]{background:var(--navy);color:#fff}
+      .case-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+      .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+      .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue)}
+      .stat:nth-child(2)::before{background:var(--amber)}
+      .stat label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+      .stat b{font-size:1.45rem;color:var(--navy);line-height:1.2;display:block;letter-spacing:-.01em}
+      .stat small{color:var(--muted);font-size:.84rem}
+      .case-note{margin-top:24px;max-width:50rem;color:var(--muted)}
+      .case-note strong{color:var(--text)}
+      .callout{margin-top:26px;position:relative;overflow:hidden;background:linear-gradient(120deg,var(--blue-deep),var(--navy));color:#fff;border-radius:var(--r);padding:32px 34px;display:grid;grid-template-columns:1fr auto;gap:10px 34px;align-items:center}
+      .callout::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(242,169,59,.35),transparent 70%)}
+      .callout>*{position:relative;z-index:1}
+      .callout h3{margin:0 0 6px;font-size:1.2rem}
+      .callout p{margin:0;color:#c7d5ea;font-size:.98rem;max-width:38rem}
+      .callout .big{font-size:2.3rem;font-weight:800;white-space:nowrap;color:var(--amber);letter-spacing:-.02em}
+      .callout .big small{display:block;font-size:.82rem;font-weight:600;color:#c7d5ea;white-space:normal;text-align:right;letter-spacing:0}
+      .econ{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px}
+      .econ .panel h3{color:var(--navy)}
+      .econ table{width:100%;border-collapse:collapse;font-size:.97rem}
+      .econ td{padding:9px 0;border-bottom:1px solid var(--line)}
+      .econ td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+      .econ tr.total td{border-bottom:0;padding-top:14px;font-size:1.08rem}
+      .econ tr.total td:last-child{color:var(--ok);font-size:1.25rem}
+      .slider-row{display:flex;align-items:center;gap:14px;margin:16px 0 6px}
+      .slider-row input[type=range]{flex:1;min-height:36px;accent-color:var(--amber)}
+      .slider-row output{font-weight:800;font-size:1.2rem;color:var(--amber-deep);min-width:64px;text-align:right}
+      .proj-value{font-size:1.5rem;font-weight:800;margin:4px 0 2px}
+      .proj-value span{color:var(--blue)}
+
+      /* features (bento) */
+      .feat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+      .feat{grid-column:span 3;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;box-shadow:var(--shadow);transition:transform .25s ease,box-shadow .25s ease}
+      .feat:hover{transform:translateY(-4px);box-shadow:0 1px 2px rgba(10,27,51,.06),0 24px 44px -18px rgba(10,27,51,.28)}
+      .feat.wide{grid-column:span 6;background:var(--navy);color:#e8eef7;border-color:var(--navy)}
+      .feat.wide h3{color:#fff}.feat.wide p{color:#a9b8cc}
+      .feat.wide .mark-yes{color:var(--amber)}
+      .feat:nth-child(2),.feat:nth-child(3){grid-column:span 3}
+      .feat:nth-child(4),.feat:nth-child(5){grid-column:span 3}
+      .feat h3{margin:0 0 8px;font-size:1.25rem;letter-spacing:-.01em}
+      .feat .tag{display:inline-block;font-size:.76rem;font-weight:700;letter-spacing:.02em;color:var(--blue-deep);background:#e7eef9;border-radius:999px;padding:5px 12px;margin-bottom:14px}
+      .feat:nth-child(odd):not(.wide) .tag{background:var(--amber-soft);color:#8a5a0c}
+      .feat.wide .tag{background:rgba(242,169,59,.16);color:var(--amber)}
+      .feat p{color:var(--muted);margin:0 0 16px;font-size:.98rem}
+      .feat ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+      .feat li{display:flex;gap:10px;align-items:flex-start;font-size:.95rem}
+      .feat li .mark-yes{font-weight:800;flex:0 0 auto}
+      .feat .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 30px}
+
+      /* steps (dark) */
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;position:relative}
+      .step{background:rgba(255,255,255,.04);border:1px solid var(--line-dark);border-radius:var(--r);padding:30px}
+      .step .num{font-size:3rem;font-weight:800;line-height:1;color:var(--amber);margin-bottom:14px;letter-spacing:-.04em}
+      .step h3{margin:0 0 8px;font-size:1.12rem;color:#fff}
+      .step p{margin:0;color:#a9b8cc;font-size:.96rem}
+      .lessons{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+      .lessons span{border:1px solid var(--line-dark);background:rgba(255,255,255,.04);color:#d6e0ee;border-radius:999px;padding:7px 14px;font-size:.86rem;font-weight:600}
+      .lessons span::before{content:"▶";font-size:.62rem;color:var(--amber);margin-right:7px;vertical-align:1px}
+
+      /* pricing */
+      #precos h2,#precos .section-sub{text-align:center;margin-left:auto;margin-right:auto}
+      .price-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;max-width:880px;margin:0 auto;align-items:stretch}
+      .price-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:34px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+      .price-card.featured{background:var(--navy);color:#e8eef7;border-color:var(--navy);box-shadow:0 40px 70px -30px rgba(10,27,51,.6);position:relative}
+      .price-card.featured .price,.price-card.featured .plan{color:#fff}
+      .price-card.featured .price small,.price-card.featured .price-sub{color:#a9b8cc}
+      .price-card.featured .mark-yes{color:var(--amber)}
+      .price-card .plan{font-weight:700;font-size:1.05rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .badge{background:var(--amber);color:var(--navy);font-size:.76rem;font-weight:800;border-radius:999px;padding:5px 12px}
+      .price{font-size:2.8rem;font-weight:800;margin:14px 0 2px;line-height:1.05;letter-spacing:-.03em;color:var(--navy)}
+      .price small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0}
+      .price-sub{color:var(--muted);font-size:.93rem;margin:0 0 20px}
+      .price-card ul{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+      .price-card li{display:flex;gap:10px;font-size:.96rem;align-items:flex-start}
+      .price-card li .mark-yes{font-weight:800;flex:0 0 auto}
+      .price-card .btn{margin-top:auto}
+      .guarantee{margin:34px auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:880px}
+      .guarantee div{font-size:.9rem;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+      .guarantee b{display:block;color:var(--text);font-size:.98rem;margin-bottom:4px}
+      .guarantee div:first-child{background:var(--amber-soft);border-color:#f3d9a8}
+
+      /* faq */
+      .faq{max-width:800px;display:grid;gap:12px}
+      details{background:var(--cream);border:1px solid var(--line);border-radius:var(--r);transition:background .2s}
+      details[open]{background:#fff;box-shadow:var(--shadow)}
+      summary{cursor:pointer;font-weight:700;padding:18px 22px;min-height:56px;display:flex;align-items:center;font-size:1rem;list-style:none}
+      summary::-webkit-details-marker{display:none}
+      summary::after{content:"+";margin-left:auto;font-size:1.2rem;color:var(--navy);font-weight:800;padding-left:14px;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--amber-soft);flex:0 0 auto}
+      details[open] summary::after{content:"−";background:var(--amber)}
+      details p{margin:0;padding:0 22px 20px;color:var(--muted);font-size:.96rem}
+
+      /* final */
+      .final{position:relative;overflow:hidden;background:var(--amber);color:var(--navy);text-align:center;padding:84px 0}
+      .final::before{content:"";position:absolute;inset:0;background:radial-gradient(50% 80% at 50% 0%,rgba(255,255,255,.35),transparent 70%)}
+      .final .wrap{position:relative}
+      .final h2{color:var(--navy);max-width:42rem;margin-left:auto;margin-right:auto;font-size:clamp(1.9rem,4vw,2.8rem)}
+      .final p{color:#4a3410;max-width:36rem;margin:0 auto 28px;font-size:1.05rem}
+      .final .hero-ctas{justify-content:center}
+      .final .btn-light{background:var(--navy);color:#fff!important;box-shadow:0 14px 30px -12px rgba(10,27,51,.6)}
+      .final .btn-light:hover{background:var(--navy-2)}
+      .final .btn-outline{color:var(--navy)!important;border-color:rgba(10,27,51,.35)!important}
+      .final .btn-outline:hover{background:rgba(10,27,51,.06)}
+
+      /* footer */
+      footer{padding:48px 0 52px;background:var(--navy);color:#a9b8cc}
+      .foot-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:26px}
+      footer h4{margin:0 0 10px;font-size:.95rem;color:#fff}
+      footer p,footer li{color:#a9b8cc;font-size:.92rem}
+      footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+      footer a{color:#d6e0ee;padding:6px 0;display:inline-block;min-height:32px}
+      footer a:hover{color:var(--amber)}
+      .disclaimer{margin-top:28px;font-size:.82rem;color:#7f90a8;border-top:1px solid var(--line-dark);padding-top:18px;max-width:58rem}
+
+      /* reveal */
+      .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+      .reveal.in{opacity:1;transform:none}
+
+      @media (max-width:860px){
+        .hero{padding:48px 0 64px}
+        .hero-grid,.versus,.econ,.price-grid,.foot-grid{grid-template-columns:1fr}
+        .feat-grid{grid-template-columns:1fr}
+        .feat,.feat.wide,.feat:nth-child(n){grid-column:span 1}
+        .feat .cols{grid-template-columns:1fr}
+        .proof-grid{grid-template-columns:1fr 1fr}
+        .proof-item{border-left:0;padding:20px 0}
+        .case-grid{grid-template-columns:1fr 1fr}
+        .steps,.guarantee{grid-template-columns:1fr}
+        .callout{grid-template-columns:1fr}
+        .callout .big small{text-align:left}
+        section{padding:60px 0}
+        .nav-links a:not(.btn){display:none}
+        .panel.new{transform:none}
+        .sim-card{transform:none}
+        .float-chip.a{left:8px;bottom:-18px}.float-chip.b{right:8px;top:-40px}
+      }
+      /* checkout */
+      .ck-overlay{display:none;position:fixed;inset:0;background:rgba(10,27,51,.6);backdrop-filter:blur(4px);z-index:100;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+      .ck-overlay.open{display:flex}
+      .ck-box{background:#fff;border-radius:var(--r);padding:28px 24px;max-width:440px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.3);margin:auto;border-top:5px solid var(--amber)}
+      .ck-box h3{margin:0 0 6px;font-size:1.25rem;color:var(--navy)}
+      .ck-sub{margin:0 0 18px;font-size:.92rem;color:var(--muted);line-height:1.55}
+      .ck-field{margin-bottom:12px}
+      .ck-field label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:5px}
+      .ck-field input[type=text],.ck-field input[type=email],.ck-field input[type=tel]{width:100%;border:1.5px solid #ddd5c8;border-radius:12px;padding:11px 13px;font:inherit;font-size:16px;color:var(--text);outline:none;background:#fff}
+      .ck-field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,101,192,.15)}
+      .ck-terms{display:flex;gap:8px;align-items:flex-start;font-size:.8rem;color:var(--muted);line-height:1.5;margin-top:4px}
+      .ck-terms input{margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--navy)}
+      .ck-terms a{color:var(--blue-deep);font-weight:600}
+      .ck-btns{display:flex;gap:10px;margin-top:18px}
+      .ck-btns button{flex:1;padding:13px;border-radius:12px;font:inherit;font-weight:700;font-size:.95rem;cursor:pointer;border:none}
+      .ck-cancel{background:#f1ede6;color:var(--muted)}
+      .ck-go{background:var(--amber);color:var(--navy)}
+      .ck-go:hover{background:#f6b856}
+      .ck-go:disabled{opacity:.6;cursor:wait}
+      .ck-safe{margin:12px 0 0;font-size:.78rem;color:var(--muted);text-align:center}
+      .mob-cta{display:none}
+      @media (max-width:760px){
+        .mob-cta{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--navy);border-top:1px solid var(--line-dark);transform:translateY(110%);transition:transform .25s}
+        .mob-cta.show{transform:none}
+        .mob-cta span{font-size:.85rem;color:#a9b8cc;line-height:1.3}
+        .mob-cta b{color:#fff}
+        .mob-cta a{background:var(--amber);color:var(--navy);font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none;white-space:nowrap}
+        body{padding-bottom:72px}
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#topo">Simula<span>Pro</span></a>
+        <nav class="nav-links" aria-label="Navegação principal">
+          <a href="#recursos">Recursos</a>
+          <a href="#exemplo">Exemplo real</a>
+          <a href="#precos">Preços</a>
+          <a href="#faq">Dúvidas</a>
+          <a href="login.html">Entrar</a>
+          <a class="btn btn-primary btn-small" href="#precos">Assinar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="topo">
+      <!-- HERO -->
+      <div class="hero">
+        <div class="wrap hero-grid">
+          <div>
+            <h1>A simulação é a mesa de vendas. Faça o número <mark>na frente do cliente.</mark></h1>
+            <p class="lead">Caixa (MCMV e SBPE) e fluxo da construtora numa tela só, em cerca de 2 minutos. Sem fila de gerente, sem planilha no WhatsApp.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-accent" href="#precos">Ver planos e assinar</a>
+              <a class="btn btn-outline" href="#exemplo">Ver um exemplo real</a>
+            </div>
+            <p class="hero-note">A partir de <strong>R$ 50/mês</strong> no plano anual. <strong>Garantia de 7 dias</strong>: não serviu para você, devolvemos 100% do valor.</p>
+          </div>
+          <div class="sim-wrap">
+          <div class="float-chip b" aria-hidden="true"><i>✓</i>Faixa detectada sozinha</div>
+          <div class="sim-card" aria-label="Resumo de uma simulação feita no SimulaPro">
+            <div class="sim-head">
+              <strong>Simulação Caixa</strong>
+              <span>Calculado no app</span>
+            </div>
+            <div class="sim-rows">
+              <div class="cell"><label>Valor do imóvel</label><b>R$ 520.000</b></div>
+              <div class="cell"><label>Renda do cliente</label><b>R$ 12.000</b></div>
+              <div class="cell"><label>Avaliação Caixa (automática)</label><b class="blue">R$ 572.000</b></div>
+              <div class="cell"><label>Máximo financiado</label><b class="blue">R$ 457.600</b></div>
+              <div class="cell"><label>FGTS</label><b>R$ 30.000</b></div>
+              <div class="cell"><label>Prazo</label><b>420 meses</b></div>
+            </div>
+            <div class="sim-foot">PRICE: <b>R$ 403.375</b> financiados, parcela fixa de <b>R$ 3.467,71</b>. SAC: <b>R$ 324.864</b>, primeira parcela de <b>R$ 3.480,68</b>. Os dois na mesma tela, sem recalcular nada na mão.</div>
+          </div>
+          <div class="float-chip a" aria-hidden="true"><i>PDF</i>Proposta pronta pra enviar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROOF -->
+      <div class="proof">
+        <div class="wrap proof-grid">
+          <div class="proof-item"><b data-count="5571">5.571</b><span>municípios com teto MCMV ajustado automático</span></div>
+          <div class="proof-item"><b>± 2 min</b><span>por simulação, em uma tela só</span></div>
+          <div class="proof-item"><b>9 vídeos</b><span>na Central de Treinamento dentro do app</span></div>
+          <div class="proof-item"><b data-count="20">20</b><span>simulações salvas para reabrir quando precisar</span></div>
+        </div>
+      </div>
+
+      <!-- PAIN -->
+      <section>
+        <div class="wrap">
+          <h2>Você conhece essa cena</h2>
+          <p class="section-sub">O cliente está na mesa, interessado. Aí chega a hora do número, e a venda trava.</p>
+          <div class="versus">
+            <div class="panel old">
+              <h3>Do jeito antigo</h3>
+              <ul>
+                <li><span class="mark mark-no">✕</span><span>O gerente está ocupado e forma fila para simular. O cliente esfria esperando.</span></li>
+                <li><span class="mark mark-no">✕</span><span>Você tenta sozinho e se perde rabiscando número no papel. O cliente não entende nada.</span></li>
+                <li><span class="mark mark-no">✕</span><span>O simulador da Caixa pede várias telas e vários minutos para cada tentativa.</span></li>
+                <li><span class="mark mark-no">✕</span><span>No fim do dia, você monta uma planilha e manda no WhatsApp. Confusa, e tarde demais.</span></li>
+              </ul>
+            </div>
+            <div class="panel new">
+              <h3>Com o SimulaPro</h3>
+              <ul>
+                <li><span class="mark mark-yes">✓</span><span>Você mesmo conduz o número, na hora, na frente do cliente. Ninguém espera gerente.</span></li>
+                <li><span class="mark mark-yes">✓</span><span>Cliente pediu mais entrada? Você muda o valor e o app recalcula tudo na hora.</span></li>
+                <li><span class="mark mark-yes">✓</span><span>SAC e PRICE lado a lado, com FGTS, seguro de obra e prazo por idade já calculados.</span></li>
+                <li><span class="mark mark-yes">✓</span><span>Terminou, gerou o PDF com seu nome e mandou para o cliente ainda na mesa.</span></li>
+              </ul>
+            </div>
+          </div>
+          <p class="story">O SimulaPro nasceu exatamente dessa fila. <strong>Quem faz o número na frente do cliente fecha. Quem some para montar planilha, perde.</strong> A simulação não é trabalho de bastidor: é parte da venda.</p>
+        </div>
+      </section>
+
+      <!-- EXAMPLE -->
+      <section class="alt" id="exemplo">
+        <div class="wrap">
+          <h2>Um exemplo real, calculado no app</h2>
+          <p class="section-sub">Nada de número inventado para a página. Este é um caso calculado no SimulaPro, com os valores que o app entrega na tela.</p>
+          <div class="case-head">
+            <span class="chip">Imóvel: <b>R$ 520.000</b></span>
+            <span class="chip">Renda: <b>R$ 12.000</b></span>
+            <span class="chip">Avaliação automática: <b>R$ 572.000</b></span>
+            <span class="chip">Máximo financiado: <b>R$ 457.600</b></span>
+            <span class="chip">FGTS: <b>R$ 30.000</b></span>
+          </div>
+
+          <div class="toggle" role="group" aria-label="Alternar entre SAC e PRICE">
+            <button type="button" id="btn-price" aria-pressed="true">PRICE</button>
+            <button type="button" id="btn-sac" aria-pressed="false">SAC</button>
+          </div>
+          <div class="case-grid">
+            <div class="stat"><label>Valor financiado</label><b id="st-fin">R$ 403.375</b><small id="st-fin-note">dentro do máximo de R$ 457.600</small></div>
+            <div class="stat"><label id="st-parc-label">Parcela fixa</label><b id="st-parc">R$ 3.467,71</b><small id="st-parc-note">420 parcelas iguais</small></div>
+            <div class="stat"><label>Prazo</label><b>420 meses</b><small>35 anos, o máximo da Caixa</small></div>
+            <div class="stat"><label>Tempo no app</label><b>± 2 min</b><small>SAC e PRICE juntos, em uma tela só</small></div>
+          </div>
+          <p class="case-note"><strong>Por que SAC e PRICE financiam valores diferentes?</strong> A primeira parcela do SAC é mais alta e bate antes no limite de 30% da renda, então o financiamento aprovado é menor. No PRICE, a parcela começa mais baixa e cabe um valor maior. É a regra da Caixa, e o app mostra os dois lados sem você precisar refazer a conta.</p>
+
+          <div class="callout">
+            <div>
+              <h3>Amortização que o cliente entende</h3>
+              <p>Nesse mesmo caso, amortizar R$ 50.000 de FGTS logo na parcela 1 (PRICE) corta 191 meses do prazo, de 420 para 229. É assim que você responde na hora à objeção de que financiar custa caro demais.</p>
+            </div>
+            <div class="big">R$ 613.158<small>de juros economizados nesse exemplo</small></div>
+          </div>
+
+          <div class="econ">
+            <div class="panel">
+              <h3>Economia com o programa, no mesmo caso</h3>
+              <table>
+                <tr><td>INCC evitado</td><td>R$ 78.000</td></tr>
+                <tr><td>RGI e ITBI</td><td>R$ 41.600</td></tr>
+                <tr><td>Menos: seguro de obra</td><td>- R$ 38.447</td></tr>
+                <tr class="total"><td>Economia mostrada ao cliente</td><td>R$ 81.153</td></tr>
+              </table>
+              <p style="color:var(--muted);font-size:.9rem;margin:12px 0 0">O app monta esse quadro sozinho, incluindo laudêmio e a opção de isenção de RGI e ITBI, que varia por estado.</p>
+            </div>
+            <div class="panel">
+              <h3>Projeção de valorização, com o seu percentual</h3>
+              <p style="color:var(--muted);font-size:.95rem;margin:0">Arraste e veja o valor projetado na entrega para este imóvel de R$ 520.000. O percentual é editável no app, na Caixa e na Construtora.</p>
+              <div class="slider-row">
+                <input type="range" id="proj-range" min="0" max="80" step="5" value="60" aria-label="Percentual de valorização projetada" />
+                <output id="proj-pct" for="proj-range">60%</output>
+              </div>
+              <p class="proj-value">Valor na entrega: <span id="proj-value">R$ 832.000</span></p>
+              <p style="color:var(--muted);font-size:.9rem;margin:0" id="proj-gain">Valorização projetada de R$ 312.000 sobre o valor do imóvel.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FEATURES -->
+      <section id="recursos">
+        <div class="wrap">
+          <h2>Tudo que a simulação pede, em um lugar só</h2>
+          <p class="section-sub">Feito para o corretor conduzir a conversa inteira sem sair da tela: financiamento, obra, amortização e proposta.</p>
+          <div class="feat-grid">
+            <article class="feat wide">
+              <span class="tag">Financiamento Caixa</span>
+              <h3>MCMV e SBPE sem código de modalidade</h3>
+              <p>O app detecta a faixa do MCMV (1 a 4) sozinho, pela renda e pelo valor do imóvel. Você escolhe o município e o teto ajusta automático.</p>
+              <ul class="cols">
+                <li><span class="mark-yes">✓</span><span>Teto MCMV para 5.571 municípios</span></li>
+                <li><span class="mark-yes">✓</span><span>Opção com e sem redutor, com a taxa aparecendo em cada botão</span></li>
+                <li><span class="mark-yes">✓</span><span>Capacidade de renda já descontando seguros MIP e DFI e taxa de administração</span></li>
+                <li><span class="mark-yes">✓</span><span>Nos casos testados, o cálculo bateu na casa dos centavos com a aprovação real da Caixa</span></li>
+                <li><span class="mark-yes">✓</span><span>FGTS com teto correto, entrada e renda mínima</span></li>
+                <li><span class="mark-yes">✓</span><span>Prazo pela regra de idade da Caixa (80 anos e 6 meses), respeitando o máximo de 35 anos</span></li>
+              </ul>
+            </article>
+
+            <article class="feat">
+              <span class="tag">Fluxo pela construtora</span>
+              <h3>Pré e pós-chaves sem planilha</h3>
+              <p>Monte o fluxo direto com a construtora e mostre o caminho completo do pagamento.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>Ato, mensais e anuais pré e pós-chaves, com data e valor livres</span></li>
+                <li><span class="mark-yes">✓</span><span>Reforços e distribuição pré e pós-chaves</span></li>
+                <li><span class="mark-yes">✓</span><span>Seguro de obra evolutivo, com curva progressiva durante a obra</span></li>
+              </ul>
+            </article>
+
+            <article class="feat">
+              <span class="tag">Amortização</span>
+              <h3>A resposta para o “financiar sai caro”</h3>
+              <p>Simule várias amortizações e mostre o efeito na hora: FGTS, PLR, recurso próprio e outros.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>No SAC: nova parcela e meses cortados do prazo</span></li>
+                <li><span class="mark-yes">✓</span><span>No PRICE: as duas opções, reduzir o prazo ou reduzir a parcela</span></li>
+                <li><span class="mark-yes">✓</span><span>Soma dos juros economizados em todas as amortizações</span></li>
+              </ul>
+            </article>
+
+            <article class="feat">
+              <span class="tag">PDF da proposta</span>
+              <h3>Proposta com a sua cara, pronta para enviar</h3>
+              <p>O cliente recebe um documento claro, não uma planilha. Você escolhe o que entra.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>Seu nome como corretor e validade da simulação</span></li>
+                <li><span class="mark-yes">✓</span><span>Seções que você liga e desliga antes de gerar</span></li>
+                <li><span class="mark-yes">✓</span><span>No fluxo Construtora, resumo em dólar ou euro para investidor estrangeiro</span></li>
+              </ul>
+            </article>
+
+            <article class="feat">
+              <span class="tag">Seu trabalho salvo</span>
+              <h3>Simulação de hoje, venda de amanhã</h3>
+              <p>O cliente pediu para pensar? A simulação fica salva com o nome dele, pronta para reabrir.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>Até 20 simulações salvas por corretor</span></li>
+                <li><span class="mark-yes">✓</span><span>Login individual: nenhum corretor vê a simulação de outro</span></li>
+                <li><span class="mark-yes">✓</span><span>Roda no navegador do celular, tablet ou computador. Nada para instalar</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS + TRAINING -->
+      <section class="dark grid-bg">
+        <div class="wrap">
+          <h2>Da tela em branco à proposta em 3 passos</h2>
+          <p class="section-sub">E se travar em alguma etapa, a Central de Treinamento dentro do app tem 9 vídeos curtos que mostram o caminho, só para assinante ativo.</p>
+          <div class="steps">
+            <div class="step">
+              <div class="num">1</div>
+              <h3>Preencha o básico</h3>
+              <p>Renda do cliente, valor do imóvel e município. A faixa do MCMV e o teto são detectados sozinhos.</p>
+            </div>
+            <div class="step">
+              <div class="num">2</div>
+              <h3>Mostre os dois lados</h3>
+              <p>SAC e PRICE calculados com FGTS, entrada, seguro de obra e prazo por idade. Ajuste na frente do cliente e veja tudo recalcular.</p>
+            </div>
+            <div class="step">
+              <div class="num">3</div>
+              <h3>Gere o PDF e envie</h3>
+              <p>Proposta com seu nome e validade definida, pronta para mandar no WhatsApp ainda na mesa.</p>
+            </div>
+          </div>
+          <div class="lessons" aria-label="Aulas da Central de Treinamento">
+            <span>Entrada</span><span>Tabela MCMV</span><span>Identificação da proposta</span><span>Perfil do cliente</span><span>Dados do imóvel</span><span>Juros de obra</span><span>Final</span><span>PDF</span><span>Amortização</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRICING -->
+      <section id="precos">
+        <div class="wrap">
+          <h2>Menos que uma comissão perdida</h2>
+          <p class="section-sub">Os dois planos liberam o app completo: simulações ilimitadas, PDF, todas as faixas e atualizações de taxa. Sem fidelidade.</p>
+          <div class="price-grid">
+            <div class="price-card">
+              <div class="plan">Mensal</div>
+              <p class="price">R$ 70<small>/mês</small></p>
+              <p class="price-sub">Cobrado todo mês. Cancela quando quiser, sem multa.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>Acesso completo ao SimulaPro</span></li>
+                <li><span class="mark-yes">✓</span><span>Simulações ilimitadas e PDF da proposta</span></li>
+                <li><span class="mark-yes">✓</span><span>Central de Treinamento com 9 vídeos</span></li>
+                <li><span class="mark-yes">✓</span><span>Sem fidelidade</span></li>
+              </ul>
+              <a class="btn btn-outline" href="vendas.html?plano=mensal" onclick="abrirCheckout('mensal');return false;">Assinar o mensal</a>
+            </div>
+            <div class="price-card featured">
+              <div class="plan">Anual <span class="badge">Economiza R$ 240</span></div>
+              <p class="price">R$ 600<small> à vista</small></p>
+              <p class="price-sub">Equivale a R$ 50/mês. Preço travado por 12 meses.</p>
+              <ul>
+                <li><span class="mark-yes">✓</span><span>Tudo do plano mensal</span></li>
+                <li><span class="mark-yes">✓</span><span>R$ 240 a menos do que pagar mês a mês</span></li>
+                <li><span class="mark-yes">✓</span><span>Acesso prioritário a novos recursos</span></li>
+                <li><span class="mark-yes">✓</span><span>Suporte direto com o desenvolvedor</span></li>
+              </ul>
+              <a class="btn btn-accent" href="vendas.html?plano=anual" onclick="abrirCheckout('anual');return false;">Assinar o anual</a>
+            </div>
+          </div>
+          <div class="guarantee">
+            <div><b>Garantia de 7 dias</b>Não serviu para você? Devolvemos 100% do valor, sem perguntas.</div>
+            <div><b>Pagamento via Asaas</b>Pix, cartão de crédito, cartão de débito ou boleto. O SimulaPro não guarda dados do seu cartão.</div>
+            <div><b>Acesso rápido</b>Pix e cartão liberam em cerca de 1 minuto, com o login chegando por e-mail. Boleto libera após a compensação, de 1 a 3 dias úteis.</div>
+          </div>
+          <p style="color:var(--muted);font-size:.93rem;margin:22px auto 0;max-width:54rem;text-align:center">Teste de verdade, no seu plantão, com cliente real. Se em 7 dias não fizer sentido pra você, devolvemos tudo.</p>
+        </div>
+      </section>
+
+      <!-- FAQ -->
+      <section id="faq" class="alt">
+        <div class="wrap">
+          <h2>Dúvidas de quem está assinando</h2>
+          <p class="section-sub">Resposta curta e direta, como no suporte.</p>
+          <div class="faq">
+            <details>
+              <summary>Precisa instalar alguma coisa?</summary>
+              <p>Não. O SimulaPro roda no navegador, no celular, tablet ou computador. Você entra com seu login e usa.</p>
+            </details>
+            <details>
+              <summary>Funciona fora do Rio de Janeiro?</summary>
+              <p>Sim. Escolha o município no campo “Município do imóvel” e o teto do MCMV ajusta sozinho. São 5.571 municípios cobertos.</p>
+            </details>
+            <details>
+              <summary>Os valores garantem aprovação na Caixa?</summary>
+              <p>Não. Os valores do SimulaPro são estimativas para você conduzir a conversa com o cliente. Não são proposta de crédito, não garantem aprovação e não substituem a análise oficial do banco ou da construtora.</p>
+            </details>
+            <details>
+              <summary>Serve para o fluxo direto pela construtora?</summary>
+              <p>Serve. Além da Caixa, o app monta o fluxo da construtora com ato, mensais, anuais pré e pós-chaves e reforços, e gera o PDF do mesmo jeito.</p>
+            </details>
+            <details>
+              <summary>Quanto tempo depois de pagar eu já uso?</summary>
+              <p>Pix e cartão liberam em cerca de 1 minuto, com o login chegando no seu e-mail. Boleto libera depois da compensação, de 1 a 3 dias úteis.</p>
+            </details>
+            <details>
+              <summary>Como aprendo a usar?</summary>
+              <p>Dentro do app tem a Central de Treinamento, com 9 vídeos curtos: Entrada, Tabela MCMV, Identificação da proposta, Perfil do cliente, Dados do imóvel, Juros de obra, Final, PDF e Amortização. Só assinante ativo assiste.</p>
+            </details>
+            <details>
+              <summary>Já tenho conta. Posso assinar de novo pelo site?</summary>
+              <p>Não. E-mail ou CPF que já tem conta não assina de novo pelo site, e o sistema bloqueia antes de cobrar. Se esse for o seu caso, fale com o suporte que a gente resolve.</p>
+            </details>
+            <details>
+              <summary>Como cancelo?</summary>
+              <p>Pelo suporte, sem burocracia, sem multa e sem precisar justificar. Seu acesso continua até o fim do período já pago.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL CTA -->
+      <div class="final">
+        <div class="wrap">
+          <h2>Na próxima mesa, o número sai de você.</h2>
+          <p>Assine, faça a primeira simulação ainda hoje e leve a garantia de 7 dias como rede de segurança.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-light" href="vendas.html?plano=anual" onclick="abrirCheckout('anual');return false;">Assinar o anual: R$ 600</a>
+            <a class="btn btn-outline" href="vendas.html?plano=mensal" onclick="abrirCheckout('mensal');return false;">Assinar o mensal: R$ 70/mês</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <h4>SimulaPro</h4>
+            <p>Simulador de financiamento imobiliário feito para corretores. Criado por um corretor, a partir da fila real de simulação no plantão de vendas.</p>
+          </div>
+          <div>
+            <h4>Suporte</h4>
+            <ul>
+              <li><a href="https://wa.me/5521978901629">WhatsApp: (21) 97890-1629</a></li>
+              <li><a href="mailto:simulador.wc@gmail.com">simulador.wc@gmail.com</a></li>
+              <li>Instagram: @simulapro.app</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Acesso</h4>
+            <ul>
+              <li><a href="login.html">Entrar no app</a></li>
+              <li><a href="vendas.html?plano=mensal" onclick="abrirCheckout('mensal');return false;">Assinar o mensal</a></li>
+              <li><a href="vendas.html?plano=anual" onclick="abrirCheckout('anual');return false;">Assinar o anual</a></li>
+              <li><a href="termos.html">Termos de Uso e Privacidade</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="disclaimer">Os valores apresentados pelo SimulaPro são estimativas. Eles não são proposta de crédito, não garantem aprovação de financiamento e não substituem a análise oficial da Caixa, de outro banco ou da construtora. O corretor é responsável pelos valores que apresenta aos seus clientes.</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var data = {
+          price: {
+            fin: "R$ 403.375",
+            finNote: "dentro do máximo de R$ 457.600",
+            parcLabel: "Parcela fixa",
+            parc: "R$ 3.467,71",
+            parcNote: "420 parcelas iguais",
+            juros: "R$ 1.053.061",
+            jurosNote: "no prazo completo, sem amortizar"
+          },
+          sac: {
+            fin: "R$ 324.864",
+            finNote: "menor, pela parcela inicial mais alta",
+            parcLabel: "Primeira parcela",
+            parc: "R$ 3.480,68",
+            parcNote: "última parcela de R$ 779,93",
+            juros: "R$ 569.865",
+            jurosNote: "no prazo completo, sem amortizar"
+          }
+        };
+        var btnPrice = document.getElementById("btn-price");
+        var btnSac = document.getElementById("btn-sac");
+        function fmt(n) {
+          return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+        }
+        function show(key) {
+          var d = data[key];
+          document.getElementById("st-fin").textContent = d.fin;
+          document.getElementById("st-fin-note").textContent = d.finNote;
+          document.getElementById("st-parc-label").textContent = d.parcLabel;
+          document.getElementById("st-parc").textContent = d.parc;
+          document.getElementById("st-parc-note").textContent = d.parcNote;
+          btnPrice.setAttribute("aria-pressed", key === "price" ? "true" : "false");
+          btnSac.setAttribute("aria-pressed", key === "sac" ? "true" : "false");
+        }
+        btnPrice.addEventListener("click", function () { show("price"); });
+        btnSac.addEventListener("click", function () { show("sac"); });
+
+        var range = document.getElementById("proj-range");
+        var pctOut = document.getElementById("proj-pct");
+        var valOut = document.getElementById("proj-value");
+        var gainOut = document.getElementById("proj-gain");
+        function updateProj() {
+          var pct = Number(range.value);
+          var base = 520000;
+          var projected = Math.round(base * (1 + pct / 100));
+          var gain = projected - base;
+          pctOut.textContent = pct + "%";
+          valOut.textContent = fmt(projected);
+          gainOut.textContent = "Valorização projetada de " + fmt(gain) + " sobre o valor do imóvel.";
+        }
+        range.addEventListener("input", updateProj);
+        updateProj();
+      })();
+    </script>
+  <div class="mob-cta" id="mobCta" aria-hidden="true"><span>A partir de <b>R$ 50/mês</b></span><a href="#precos">Ver planos</a></div>
+
+    <div class="ck-overlay" id="modalCheckout" role="dialog" aria-modal="true" aria-labelledby="checkoutTitulo">
+      <div class="ck-box">
+        <h3 id="checkoutTitulo">Assinar o SimulaPro</h3>
+        <p class="ck-sub" id="checkoutSub">Preencha seus dados para gerar o pagamento.</p>
+        <div class="ck-field"><label for="ckNome">Nome completo</label><input type="text" id="ckNome" autocomplete="name" placeholder="Ex: João Silva"/></div>
+        <div class="ck-field"><label for="ckEmail">E-mail (é nele que chega seu login)</label><input type="email" id="ckEmail" autocomplete="email" placeholder="seu@email.com"/></div>
+        <div class="ck-field"><label for="ckEmailConfirm">Confirme o e-mail</label><input type="email" id="ckEmailConfirm" autocomplete="off" placeholder="digite novamente" onpaste="return false"/></div>
+        <div class="ck-field"><label for="ckCpf">CPF</label><input type="text" id="ckCpf" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00"/></div>
+        <div class="ck-field"><label for="ckTel">WhatsApp</label><input type="tel" id="ckTel" autocomplete="tel" placeholder="(21) 99999-9999"/></div>
+        <div class="ck-field"><label for="ckCupom">Cupom (opcional)</label><input type="text" id="ckCupom" autocomplete="off" style="text-transform:uppercase" oninput="agendarCheckCupom()"/></div>
+        <label class="ck-terms"><input type="checkbox" id="ckTermos"/><span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso e a Política de Privacidade</a>.</span></label>
+        <div class="ck-btns"><button type="button" class="ck-cancel" onclick="fecharCheckout()">Cancelar</button><button type="button" class="ck-go" id="btnCheckout" onclick="enviarCheckout()">Ir para pagamento</button></div>
+        <p class="ck-safe">Pagamento seguro pela Asaas: Pix, cartão ou boleto. Garantia de 7 dias.</p>
+      </div>
+    </div>
+
+    <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" id="sbLib" onerror="this.dataset.err=1"></script>
+    <script>
+      var _sbCli = null;
+      function _sbReady(){ return new Promise(function(ok,fail){ function mk(){ if(!_sbCli) _sbCli = supabase.createClient('https://uefnirdmhtsbpdxnonnd.supabase.co',_SB_ANON); ok(_sbCli); } if(window.supabase) return mk(); var s=document.getElementById('sbLib'); if(s.dataset.err) return fail(new Error('Sem conexão com o servidor. Tente de novo.')); s.addEventListener('load',mk); s.addEventListener('error',function(){ fail(new Error('Sem conexão com o servidor. Tente de novo.')); }); }); }
+      var _SB_ANON = ('eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlZm5pcmRtaHRzYnBkeG5vbm5kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxNzEwOTQsImV4cCI6MjA5Nzc0NzA5NH0.eUkpLvQ0Wqz1LAUrAVuBqAPhjR3WFJZ7RaNrPLNro4s');
+      var _planoSelecionado = null;
+      var _planoInfo = { mensal: { nome: 'Plano Mensal', preco: 'R$ 70/mês' }, anual: { nome: 'Plano Anual', preco: 'R$ 600/ano (equivale a R$ 50/mês)' } };
+      function _subPadrao(){ var p=_planoInfo[_planoSelecionado]; return p.preco + '. Preencha seus dados para gerar o pagamento.'; }
+      function abrirCheckout(plano){
+        _planoSelecionado = plano;
+        document.getElementById('checkoutTitulo').textContent = 'Assinar o ' + _planoInfo[plano].nome;
+        document.getElementById('checkoutSub').textContent = _subPadrao();
+        document.getElementById('modalCheckout').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function(){ document.getElementById('ckNome').focus(); }, 50);
+      }
+      function fecharCheckout(){
+        document.getElementById('modalCheckout').classList.remove('open');
+        document.body.style.overflow = '';
+      }
+      document.getElementById('modalCheckout').addEventListener('click', function(e){ if (e.target === this) fecharCheckout(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape') fecharCheckout(); });
+      (function(){
+        var q = new URLSearchParams(location.search), pl = q.get('plano'), cp = q.get('cupom');
+        if (pl === 'mensal' || pl === 'anual') window.addEventListener('DOMContentLoaded', function(){
+          abrirCheckout(pl);
+          if (cp) { document.getElementById('ckCupom').value = cp; atualizarPrecoCupom(); }
+        });
+      })();
+      var _cupomTimer = null;
+      function agendarCheckCupom(){ clearTimeout(_cupomTimer); _cupomTimer = setTimeout(atualizarPrecoCupom, 400); }
+      async function atualizarPrecoCupom(){
+        var cupom = document.getElementById('ckCupom').value.trim(), sub = document.getElementById('checkoutSub');
+        if (!cupom) { sub.textContent = _subPadrao(); return; }
+        sub.textContent = 'Verificando cupom...';
+        try {
+          var res = await (await _sbReady()).functions.invoke('admin-action', { body: { action: 'validar_cupom', payload: { codigo: cupom, plano: _planoSelecionado } } });
+          var d = res.data;
+          if (res.error || !d || !d.valido) {
+            var msg = 'cupom inválido';
+            try { if (res.error) { var b = await res.error.context.json(); if (b && b.error) msg = b.error.toLowerCase(); } } catch(_){}
+            if (d && d.error) msg = d.error.toLowerCase();
+            sub.innerHTML = _planoInfo[_planoSelecionado].preco + '. <span style="color:#c62828;font-weight:600">' + msg.replace(/\.+$/,'').replace(/[<>&]/g,'') + '</span>.';
+            return;
+          }
+          sub.innerHTML = '<strong style="color:#1e8e3e">R$ ' + Number(d.valor) + ' na 1ª cobrança com o cupom ' + String(d.codigo).replace(/[<>&]/g,'') + '</strong>. Depois, ' + _planoInfo[_planoSelecionado].preco + '.';
+        } catch(e) { sub.textContent = _subPadrao(); }
+      }
+      async function enviarCheckout(){
+        var v = function(id){ return document.getElementById(id).value.trim(); };
+        var nome=v('ckNome'), email=v('ckEmail'), email2=v('ckEmailConfirm'), cpf=v('ckCpf').replace(/\D/g,''), tel=v('ckTel'), cupom=v('ckCupom');
+        if (!nome) return alert('Informe seu nome completo.');
+        if (!email || email.indexOf('@') < 0) return alert('Informe um e-mail válido.');
+        if (email.toLowerCase() !== email2.toLowerCase()) return alert('Os e-mails não são iguais. Confira: é nele que chega seu login.');
+        if (cpf.length !== 11) return alert('Informe um CPF válido.');
+        if (!document.getElementById('ckTermos').checked) return alert('Para continuar, marque que leu e aceita os Termos de Uso e a Política de Privacidade.');
+        var btn = document.getElementById('btnCheckout'); btn.disabled = true; btn.textContent = 'Gerando pagamento...';
+        try {
+          var res = await (await _sbReady()).functions.invoke('admin-action', { body: { action: 'asaas_checkout', payload: { nome: nome, email: email, cpfCnpj: cpf, telefone: tel, plano: _planoSelecionado, cupom: cupom || undefined, aceitouTermos: true, userAgent: navigator.userAgent } } });
+          if (res.error) { var msg = 'Erro ao gerar pagamento. Tente novamente.'; try { var b = await res.error.context.json(); if (b && b.error) msg = b.error; } catch(_){} throw new Error(msg); }
+          if (res.data && res.data.error) throw new Error(res.data.error);
+          if (res.data && res.data.checkoutUrl) { location.href = res.data.checkoutUrl; return; }
+          throw new Error('Não recebemos o link de pagamento.');
+        } catch(e) {
+          alert('Não deu para gerar o pagamento: ' + (e.message || 'tente novamente'));
+          btn.disabled = false; btn.textContent = 'Ir para pagamento';
+        }
+      }
+      // barra fixa no celular: aparece depois do hero, some na seção de preços
+      (function(){
+        var bar=document.getElementById('mobCta'), heroV=true, precoV=false;
+        function upd(){ bar.classList.toggle('show', !heroV && !precoV); }
+        var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.target.classList.contains('hero')) heroV=e.isIntersecting; else precoV=e.isIntersecting; }); upd(); });
+        io.observe(document.querySelector('.hero')); io.observe(document.getElementById('precos'));
+      })();
+      // entrada suave das seções + contagem dos números (respeita quem prefere menos movimento)
+      (function(){
+        var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(calm) return;
+        var alvos=document.querySelectorAll('section h2, section .section-sub, .versus>*, .case-grid, .callout, .econ>*, .feat, .step, .price-card, .guarantee, .faq, .story');
+        alvos.forEach(function(el){ el.classList.add('reveal'); });
+        var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{rootMargin:'0px 0px -8% 0px'});
+        alvos.forEach(function(el){ io.observe(el); });
+        var nums=document.querySelectorAll('[data-count]');
+        var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; io2.unobserve(e.target);
+          var el=e.target, fim=+el.dataset.count, t0=performance.now();
+          (function step(t){ var p=Math.min(1,(t-t0)/1100), v=Math.round(fim*(1-Math.pow(1-p,3))); el.textContent=v.toLocaleString('pt-BR'); if(p<1) requestAnimationFrame(step); })(t0);
+        }); });
+        nums.forEach(function(n){ io2.observe(n); });
+      })();
+    </script>
+  </body>
 </html>
