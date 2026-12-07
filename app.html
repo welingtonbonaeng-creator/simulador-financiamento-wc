@@ -753,7 +753,7 @@ async function _confirmarTroca(){
     <div id="municipioTetoBadge" class="av" style="display:none;margin-bottom:9px"></div>
     <div class="g3">
       <div class="field"><label>Valor de venda</label><input type="text" id="vImovel" placeholder="R$ 0,00" oninput="M(this,event);onImovel()"/></div>
-      <div class="field"><label>Avaliação Caixa <span style="font-weight:400;font-size:10px">(auto +10% — editável)</span></label><input type="text" id="vAval" placeholder="Automático (+10%)" oninput="M(this,event);onImovel()"/></div>
+      <div class="field"><label>Avaliação Caixa <span style="font-weight:400;font-size:10px">(auto +10% — editável)</span></label><input type="text" id="vAval" placeholder="Automático (+10%)" oninput="this.dataset.auto='';M(this,event);onImovel()"/></div>
       <div class="field"><label id="lblMaxFin">Máx. financiado (80%)</label><input type="text" id="vFinanciavel" readonly placeholder="—"/></div>
     </div>
     <div id="avLimite" class="av"></div>
@@ -1995,10 +1995,17 @@ function onImovel() {
   }
 
   const vaEl = document.getElementById('vAval');
-  // Auto-preenche +10% só se campo vazio E o usuário não está digitando nele
-  // (heurística de UI para pré-preencher o campo — não é o valor oficial,
-  // o corretor pode e deve ajustar; o financiamento real vem do backend)
-  if (!pv(vaEl.value) && document.activeElement !== vaEl) setVal('vAval', vi * 1.10);
+  // Auto-preenche +10% enquanto o campo estiver vazio OU ainda com o valor
+  // automático (dataset.auto='1'). Antes só preenchia com o campo vazio, então
+  // o 1º dígito do valor do imóvel ("5" → R$ 5) gravava R$ 5,50 e a avaliação
+  // nunca mais acompanhava. Quando o corretor digita na avaliação, o oninput
+  // do #vAval limpa dataset.auto e o valor manual dele passa a valer.
+  // (heurística de UI para pré-preencher o campo — o financiamento real vem do backend)
+  if ((!pv(vaEl.value) || vaEl.dataset.auto === '1') && document.activeElement !== vaEl) {
+    setVal('vAval', vi * 1.10);
+    vaEl.dataset.auto = '1';
+    vaEl.dataset.lastMasked = '';
+  }
 
   if (!fx) document.getElementById('vFinanciavel').value = '';
 
@@ -2780,6 +2787,7 @@ function updTaxa() {
 
 /* ── ABAS RESULTADO ── */
 let _valorizTimer = null;
+let _valorizSeq = 0;
 function atualizarValorizacao() {
   const d = window._simDadosVal;
   if (!d) return;
@@ -2788,17 +2796,26 @@ function atualizarValorizacao() {
   const _tabAgoraVal = document.querySelector('.res-tab.ton');
   const _sistemaAgoraVal = (_tabAgoraVal && _tabAgoraVal.textContent.includes('PRICE')) ? 'price' : 'sac';
   const finAgora = _sistemaAgoraVal === 'sac' ? (d.finSAC ?? d.fin) : (d.finPRICE ?? d.fin);
-  const seguro = d.segTotal || 0;
   clearTimeout(_valorizTimer);
   _valorizTimer = setTimeout(async function() {
     const s = window._session;
     if (!s) return;
+    // Seguro de obra do sistema ativo AGORA, calculado no backend do mesmo
+    // jeito que gerarPDF() faz (finManualOverride = financiado do sistema).
+    // Antes usava d.segTotal, congelado no último "Simular" — trocar SAC/PRICE
+    // depois deixava o lucro da tela diferente do PDF.
+    let seguro = d.segTotal || 0;
+    try {
+      const dLive = await _calcBackend('preview', _buildPreviewPayload({ sistemaAtivo: _sistemaAgoraVal, finManualOverride: finAgora }));
+      if (dLive && typeof dLive.seguroTotal === 'number') seguro = dLive.seguroTotal;
+    } catch (e) { /* mantém o seguro da simulação — não trava a tela */ }
     const r = await fetch(_EDGE, {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + s.access_token, 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'calc_valorizacao', vi: d.vi, fin: finAgora, pctValorizacao: pct, seguroTotal: seguro })
     }).then(function(x){ return x.json(); }).catch(function(){ return null; });
     if (!r) return;
+    if (seqVal !== _valorizSeq) return; // resposta obsoleta (trocou SAC/PRICE de novo)
     document.getElementById('valGrid').innerHTML = `
       <div class="val-item azul"><div class="vi-lbl">Valor hoje</div><div class="vi-val azul">${fi(d.vi)}</div></div>
       <div class="val-item azul"><div class="vi-lbl">Valorização est. (${pct}%)</div><div class="vi-val azul">${fi(d.vi * pct / 100)}</div></div>
@@ -4192,6 +4209,9 @@ function preencherCaixaEntrada(e) {
   setValIf('renda', e.renda);
   onRenda();
   setValIf('vImovel', e.vImovel);
+  // Avaliação salva vale como está (pode ter sido editada à mão) — não deixa
+  // o auto +10% de uma simulação anterior sobrescrever na reabertura.
+  document.getElementById('vAval').dataset.auto = '';
   setValIf('vAval', e.vAval);
   onImovel();
   setValIf('ato', e.ato);
