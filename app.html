@@ -2800,6 +2800,7 @@ function atualizarValorizacao() {
   _valorizTimer = setTimeout(async function() {
     const s = window._session;
     if (!s) return;
+    const seqVal = ++_valorizSeq;
     // Seguro de obra do sistema ativo AGORA, calculado no backend do mesmo
     // jeito que gerarPDF() faz (finManualOverride = financiado do sistema).
     // Antes usava d.segTotal, congelado no último "Simular" — trocar SAC/PRICE
