@@ -270,6 +270,16 @@ footer{background:#0F172A;padding:3rem 1.5rem;}
   .garantia-box{flex-direction:column;text-align:center;}
   .nav-links{display:none;}
 }
+  @media (max-width:760px){
+    .cmp-caixa{grid-template-columns:1fr !important;gap:1rem !important;margin-top:2rem !important}
+    .cmp-caixa > div{min-width:0}
+    .cmp-caixa [style*="font-size:11px"]{font-size:13px !important}
+    .cmp-caixa [style*="font-size:10px"]{font-size:12px !important}
+    .eco-grid{grid-template-columns:1fr 1fr !important;gap:.75rem !important}
+    .eco-grid > div{padding:1.1rem .8rem !important}
+    .eco-grid [style*="font-size:1.75rem"]{font-size:1.35rem !important}
+    .footer-links{flex-wrap:wrap;gap:.75rem 1.25rem}
+  }
 </style>
 </head>
 <body>
@@ -402,7 +412,7 @@ footer{background:#0F172A;padding:3rem 1.5rem;}
       <p class="section-sub">Cada faixa de renda tem um código diferente. O corretor precisa navegar por múltiplas telas, lembrar qual código usar e ainda correr o risco de calcular errado.</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-top:3rem;">
+    <div class="cmp-caixa" style="display:grid;grid-template-columns:1fr auto 1fr;gap:1.5rem;align-items:center;margin-top:3rem;">
 
       <!-- LADO CAIXA -->
       <div class="fade-up" style="border:2px solid #FECACA;border-radius:var(--radius);overflow:hidden;">
@@ -707,7 +717,7 @@ footer{background:#0F172A;padding:3rem 1.5rem;}
       <h2 class="section-title">Seu cliente economiza em média<br/><span style="color:#059669;">R$ 247.891</span> por compra</h2>
       <p class="section-sub">Comprando pela Caixa com o programa habitacional, o cliente tem benefícios que a maioria dos corretores não explica. Com o SimulaPro, você apresenta tudo isso com números reais.</p>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;">
+    <div class="eco-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:3rem;">
       <div class="fade-up" style="background:#fff;border-radius:var(--radius);padding:1.75rem;border:1px solid #A7F3D0;text-align:center;">
         <div style="font-size:1.75rem;font-weight:800;color:#059669;font-family:'DM Mono',monospace;line-height:1;">R$156k</div>
         <div style="font-size:13px;font-weight:700;color:#065F46;margin:.5rem 0 .35rem;">Sem INCC</div>
