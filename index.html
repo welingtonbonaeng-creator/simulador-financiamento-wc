@@ -116,6 +116,22 @@
       .panel.new{background:var(--navy);color:#e8eef7;border-color:var(--navy);box-shadow:0 30px 60px -30px rgba(10,27,51,.6);transform:translateY(-10px)}
       .panel.new h3{color:#fff}
       .panel.new .mark-yes{background:var(--amber);color:var(--navy)}
+      .vs-m{display:none}
+      @media (max-width:760px){
+        .versus{display:none}
+        .vs-m{display:grid;gap:12px}
+        .vs-legend{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px}
+        .vs-tag{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:999px}
+        .vs-tag.old{background:#f3efe8;color:#7a8392;border:1px dashed #d8d0c2}
+        .vs-tag.new{background:var(--navy);color:var(--amber)}
+        .vs-row{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow)}
+        .vs-row p{margin:0;display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+        .vs-row .mark{flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:.75rem;font-weight:800;margin-top:1px}
+        .vs-old{background:#f3efe8;color:#7a8392;font-size:.86rem;padding:12px 14px}
+        .vs-old .mark{background:#fbe9e7}
+        .vs-new{background:var(--navy);color:#e8eef7;font-size:.95rem;font-weight:600;padding:14px}
+        .vs-new .mark{background:var(--amber);color:var(--navy)}
+      }
       .story{margin-top:34px;color:var(--muted);max-width:46rem;font-size:1.05rem;border-left:4px solid var(--amber);padding-left:18px}
       .story strong{color:var(--text)}
 
@@ -289,6 +305,14 @@
         .mob-cta a{background:var(--amber);color:var(--navy);font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none;white-space:nowrap}
         body{padding-bottom:72px}
       }
+      @media (max-width:480px){
+        .case-head{gap:8px}
+        .chip{padding:6px 12px;font-size:.8rem}
+        .case-grid{gap:10px}
+        .stat{padding:16px 14px}
+        .stat b{font-size:1.15rem;white-space:nowrap}
+        .stat small{font-size:.78rem;line-height:1.35;display:block}
+      }
     </style>
   </head>
   <body>
@@ -374,6 +398,25 @@
                 <li><span class="mark mark-yes">✓</span><span>SAC e PRICE lado a lado, com FGTS, seguro de obra e prazo por idade já calculados.</span></li>
                 <li><span class="mark mark-yes">✓</span><span>Terminou, gerou o PDF com seu nome e mandou para o cliente ainda na mesa.</span></li>
               </ul>
+            </div>
+          </div>
+          <div class="vs-m">
+            <div class="vs-legend"><span class="vs-tag old">Do jeito antigo</span><span class="vs-tag new">Com o SimulaPro</span></div>
+            <div class="vs-row">
+              <p class="vs-old"><span class="mark mark-no">✕</span><span>O gerente está ocupado e forma fila para simular. O cliente esfria esperando.</span></p>
+              <p class="vs-new"><span class="mark mark-yes">✓</span><span>Você mesmo conduz o número, na hora, na frente do cliente. Ninguém espera gerente.</span></p>
+            </div>
+            <div class="vs-row">
+              <p class="vs-old"><span class="mark mark-no">✕</span><span>Você tenta sozinho e se perde rabiscando número no papel. O cliente não entende nada.</span></p>
+              <p class="vs-new"><span class="mark mark-yes">✓</span><span>Cliente pediu mais entrada? Você muda o valor e o app recalcula tudo na hora.</span></p>
+            </div>
+            <div class="vs-row">
+              <p class="vs-old"><span class="mark mark-no">✕</span><span>O simulador da Caixa pede várias telas e vários minutos para cada tentativa.</span></p>
+              <p class="vs-new"><span class="mark mark-yes">✓</span><span>SAC e PRICE lado a lado, com FGTS, seguro de obra e prazo por idade já calculados.</span></p>
+            </div>
+            <div class="vs-row">
+              <p class="vs-old"><span class="mark mark-no">✕</span><span>No fim do dia, você monta uma planilha e manda no WhatsApp. Confusa, e tarde demais.</span></p>
+              <p class="vs-new"><span class="mark mark-yes">✓</span><span>Terminou, gerou o PDF com seu nome e mandou para o cliente ainda na mesa.</span></p>
             </div>
           </div>
           <p class="story">O SimulaPro nasceu exatamente dessa fila. <strong>Quem faz o número na frente do cliente fecha. Quem some para montar planilha, perde.</strong> A simulação não é trabalho de bastidor: é parte da venda.</p>
@@ -811,7 +854,7 @@
       (function(){
         var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
         if(calm) return;
-        var alvos=document.querySelectorAll('section h2, section .section-sub, .versus>*, .case-grid, .callout, .econ>*, .feat, .step, .price-card, .guarantee, .faq, .story');
+        var alvos=document.querySelectorAll('section h2, section .section-sub, .versus>*, .vs-row, .case-grid, .callout, .econ>*, .feat, .step, .price-card, .guarantee, .faq, .story');
         alvos.forEach(function(el){ el.classList.add('reveal'); });
         var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }); },{rootMargin:'0px 0px -8% 0px'});
         alvos.forEach(function(el){ io.observe(el); });
